@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Calma — Kit Terapéutico</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#FAF8F5; --surface:#FFFFFF; --surface2:#F4F1ED;
+    --border:rgba(0,0,0,0.08); --border2:rgba(0,0,0,0.14);
+    --text:#1A1714; --text2:#6B6560; --text3:#9C9590;
+    --sage:#7A9E7E; --sage-light:#E8F0E9; --sage-mid:#B8D0BA;
+    --rose:#C97B7B; --rose-light:#F5E8E8;
+    --warm:#D4956A; --warm-light:#FAF0E6;
+    --lavender:#8E89C0; --lavender-light:#EEEDF7;
+    --sky:#7AABC2; --sky-light:#E6F1F6;
+    --gold:#C9A84C; --gold-light:#FAF3E0;
+    --radius:16px; --radius-sm:10px;
+    --shadow:0 2px 16px rgba(0,0,0,0.06); --shadow-md:0 4px 24px rgba(0,0,0,0.10);
+    --transition:all 0.25s cubic-bezier(0.4,0,0.2,1);
+  }
+  [data-dark] {
+    --bg:#14120F; --surface:#1E1C19; --surface2:#272420;
+    --border:rgba(255,255,255,0.08); --border2:rgba(255,255,255,0.14);
+    --text:#F0EDE8; --text2:#A09890; --text3:#706860;
+    --sage-light:#1C2E1D; --rose-light:#2E1C1C; --warm-light:#2E2018;
+    --lavender-light:#1E1D30; --sky-light:#162028; --gold-light:#2A2210;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{font-size:16px;scroll-behavior:smooth;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background .3s,color .3s;-webkit-font-smoothing:antialiased;}
+  ::-webkit-scrollbar{width:0;height:0;}
+
+  /* SPLASH */
+  #splash{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .5s;}
+  #splash.hide{opacity:0;pointer-events:none;}
+  .splash-icon{width:72px;height:72px;background:var(--sage-light);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;animation:breatheAnim 3s ease-in-out infinite;}
+  @keyframes breatheAnim{0%,100%{transform:scale(1);}50%{transform:scale(1.08);}}
+  .splash-title{font-family:'DM Serif Display',serif;font-size:32px;color:var(--text);}
+  .splash-sub{font-size:14px;color:var(--text2);}
+
+  /* TOPBAR */
+  #topbar{position:sticky;top:0;z-index:100;background:var(--surface);border-bottom:1px solid var(--border);padding:0 20px;height:60px;display:flex;align-items:center;justify-content:space-between;backdrop-filter:blur(8px);}
+  .nav-brand{font-family:'DM Serif Display',serif;font-size:22px;color:var(--sage);display:flex;align-items:center;gap:8px;}
+  .nav-actions{display:flex;align-items:center;gap:8px;}
+  .btn-icon{width:36px;height:36px;border:1px solid var(--border2);background:var(--surface2);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:var(--transition);}
+  .btn-icon:hover{background:var(--border);}
+
+  /* LAYOUT */
+  #app{max-width:480px;margin:0 auto;padding:0 0 80px;}
+
+  /* BOTTOM NAV */
+  #bottom-nav{position:fixed;bottom:0;z-index:100;background:var(--surface);border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:center;padding:8px 0 12px;max-width:480px;width:100%;left:50%;transform:translateX(-50%);}
+  .nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 16px;border-radius:12px;transition:var(--transition);font-size:10px;color:var(--text3);font-weight:500;}
+  .nav-item .icon{font-size:22px;}
+  .nav-item.active{color:var(--sage);}
+  .nav-item.active .icon{transform:translateY(-2px);}
+
+  /* PAGES */
+  .page{display:none;animation:fadeIn .3s ease;}
+  .page.active{display:block;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+  /* HERO */
+  .hero{background:linear-gradient(145deg,var(--sage-light) 0%,var(--bg) 60%);padding:28px 20px 20px;border-bottom:1px solid var(--border);}
+  .hero-greeting{font-size:13px;color:var(--text2);margin-bottom:4px;}
+  .hero-title{font-family:'DM Serif Display',serif;font-size:18px;line-height:1.2;color:var(--text);margin-bottom:16px;}
+  .week-pill{display:inline-flex;align-items:center;gap:6px;background:var(--sage);color:white;font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px;margin-bottom:20px;}
+
+  /* PROGRESS RING */
+  .progress-section{display:flex;align-items:center;gap:20px;background:var(--surface);border-radius:var(--radius);padding:16px 20px;box-shadow:var(--shadow);margin:0 0 16px;border:1px solid var(--border);}
+  .ring-wrap{position:relative;width:72px;height:72px;flex-shrink:0;}
+  .ring-wrap svg{transform:rotate(-90deg);}
+  .ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:600;font-size:18px;color:var(--sage);line-height:1;}
+  .ring-center small{font-size:9px;color:var(--text3);font-weight:400;}
+  .progress-info{flex:1;}
+  .progress-label{font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px;}
+  .progress-sub{font-size:12px;color:var(--text2);line-height:1.5;}
+
+  /* WEEK CARDS */
+  .section-title{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);padding:0 20px;margin-bottom:12px;}
+  .weeks-list{padding:0 20px;display:flex;flex-direction:column;gap:10px;}
+  .week-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;cursor:pointer;transition:var(--transition);display:flex;align-items:center;gap:14px;box-shadow:var(--shadow);}
+  .week-card:hover{transform:translateY(-1px);box-shadow:var(--shadow-md);}
+  .week-card.locked{opacity:.55;cursor:default;}
+  .week-card.completed .week-num{background:var(--sage);color:white;}
+  .week-num{width:44px;height:44px;border-radius:12px;background:var(--surface2);color:var(--text2);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;gap:1px;flex-shrink:0;transition:var(--transition);}
+  .week-num strong{font-size:18px;font-weight:700;line-height:1;}
+  .week-info{flex:1;}
+  .week-name{font-size:14px;font-weight:600;color:var(--text);margin-bottom:2px;}
+  .week-desc{font-size:12px;color:var(--text2);line-height:1.4;}
+  .week-badge{font-size:10px;font-weight:600;padding:3px 8px;border-radius:8px;flex-shrink:0;}
+  .badge-active{background:var(--sage-light);color:var(--sage);}
+  .badge-locked{background:var(--surface2);color:var(--text3);}
+  .badge-done{background:var(--sage-light);color:var(--sage);}
+
+  /* INNER */
+  .inner-header{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:60px;z-index:50;}
+  .back-btn{width:36px;height:36px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;color:var(--text2);transition:var(--transition);flex-shrink:0;}
+  .back-btn:hover{background:var(--border);}
+  .inner-title{font-size:17px;font-weight:600;color:var(--text);line-height:1.2;}
+  .inner-sub{font-size:12px;color:var(--text2);}
+  .inner-body{padding:20px;}
+
+  /* CARD */
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:var(--shadow);}
+  .card-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+  .card-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+
+  /* FORMS */
+  label{font-size:12px;font-weight:500;color:var(--text2);display:block;margin-bottom:5px;}
+  input[type=text],input[type=time],input[type=date],textarea,select{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--text);font-family:'DM Sans',sans-serif;transition:var(--transition);outline:none;-webkit-appearance:none;}
+  input:focus,textarea:focus,select:focus{border-color:var(--sage);box-shadow:0 0 0 3px rgba(122,158,126,.15);}
+  textarea{resize:none;min-height:80px;line-height:1.5;}
+  select{cursor:pointer;}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+  .form-group{margin-bottom:12px;}
+
+  /* RANGE */
+  .range-wrap{display:flex;align-items:center;gap:10px;}
+  input[type=range]{flex:1;-webkit-appearance:none;height:4px;border-radius:4px;background:var(--border2);outline:none;border:none;padding:0;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--sage);cursor:pointer;border:2px solid white;box-shadow:0 1px 4px rgba(0,0,0,.2);}
+  .range-val{min-width:28px;text-align:center;font-size:14px;font-weight:600;color:var(--sage);}
+
+  /* BUTTONS */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 20px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;transition:var(--transition);border:none;font-family:'DM Sans',sans-serif;text-align:center;}
+  .btn-primary{background:var(--sage);color:white;width:100%;}
+  .btn-primary:hover{background:#6A8E6E;transform:translateY(-1px);}
+  .btn-primary:active{transform:scale(.98);}
+  .btn-outline{background:transparent;color:var(--sage);border:1.5px solid var(--sage);width:100%;}
+  .btn-outline:hover{background:var(--sage-light);}
+  .btn-sm{padding:7px 14px;font-size:12px;}
+
+  /* CHIPS */
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+  .chip{padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;transition:var(--transition);border:1.5px solid var(--border2);background:var(--surface2);color:var(--text2);}
+  .chip.selected{background:var(--sage-light);color:var(--sage);border-color:var(--sage-mid);}
+
+  /* LOGS */
+  .log-list{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+  .log-item{background:var(--surface2);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--text2);position:relative;border-left:3px solid var(--sage-mid);line-height:1.5;}
+  .log-item strong{color:var(--text);}
+  .log-date{font-size:11px;color:var(--text3);margin-top:4px;}
+  .log-delete{position:absolute;top:10px;right:10px;font-size:12px;color:var(--text3);cursor:pointer;background:none;border:none;padding:2px;}
+  .log-delete:hover{color:var(--rose);}
+
+  /* BREATHING */
+  .breath-circle{width:150px;height:150px;border-radius:50%;background:var(--sage-light);border:3px solid var(--sage-mid);display:flex;align-items:center;justify-content:center;margin:0 auto;flex-direction:column;font-size:15px;font-weight:600;color:var(--sage);cursor:pointer;user-select:none;transition:transform 1s cubic-bezier(.4,0,.2,1),background .5s;}
+  .breath-circle small{font-size:11px;font-weight:400;color:var(--text2);margin-top:3px;}
+  .breath-circle.expanding{transform:scale(1.35);background:var(--sage-light);}
+  .breath-circle.holding{transform:scale(1.35);background:var(--sky-light);}
+  .breath-circle.exhaling{transform:scale(1);background:var(--lavender-light);}
+  .breath-timer-text{text-align:center;margin-top:16px;font-size:32px;font-weight:700;color:var(--text);}
+  .breath-phase{text-align:center;font-size:14px;color:var(--text2);margin-bottom:12px;min-height:20px;}
+  .breath-stop-btn{display:none;margin:12px auto 0;background:var(--rose-light);color:var(--rose);border:1.5px solid var(--rose);border-radius:10px;padding:8px 20px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
+  .breath-stop-btn.visible{display:block;}
+
+  /* GROUNDING */
+  .grounding-step{background:var(--surface2);border-radius:var(--radius-sm);padding:14px;margin-bottom:8px;display:flex;align-items:flex-start;gap:12px;opacity:.4;transition:var(--transition);border:1px solid var(--border);}
+  .grounding-step.active{opacity:1;border-color:var(--sage-mid);}
+  .grounding-step.done{opacity:.7;}
+  .gs-num{width:28px;height:28px;border-radius:50%;background:var(--sage-light);color:var(--sage);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;}
+  .gs-text{font-size:13px;color:var(--text);line-height:1.5;}
+  .gs-input{margin-top:8px;width:100%;}
+
+  /* AFFIRMATIONS */
+  .affirmation-card{background:var(--lavender-light);border:1px solid rgba(142,137,192,.2);border-radius:var(--radius);padding:20px;text-align:center;position:relative;overflow:hidden;}
+  .affirmation-card::before{content:'"';position:absolute;top:-10px;left:14px;font-family:'DM Serif Display',serif;font-size:80px;color:rgba(142,137,192,.15);line-height:1;}
+  .affirmation-text{font-family:'DM Serif Display',serif;font-size:18px;color:var(--lavender);line-height:1.5;margin-bottom:14px;position:relative;z-index:1;transition:opacity .2s;}
+  .btn-next-affirmation{background:var(--lavender);color:white;border:none;border-radius:10px;padding:8px 20px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:var(--transition);}
+  .btn-next-affirmation:hover{background:#7872AA;}
+
+  /* FOOD HIERARCHY */
+  .food-tier{margin-bottom:16px;}
+  .tier-header{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;margin-bottom:8px;padding:6px 10px;border-radius:8px;}
+  .tier-safe{background:var(--sage-light);color:var(--sage);}
+  .tier-mid{background:var(--gold-light);color:var(--gold);}
+  .tier-high{background:var(--rose-light);color:var(--rose);}
+  .food-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:500;margin:3px;cursor:pointer;border:1.5px solid transparent;transition:var(--transition);}
+  .food-pill-safe{background:var(--sage-light);color:var(--sage);border-color:var(--sage-mid);}
+  .food-pill-mid{background:var(--gold-light);color:var(--gold);border-color:rgba(201,168,76,.3);}
+  .food-pill-high{background:var(--rose-light);color:var(--rose);border-color:rgba(201,123,123,.3);}
+
+  /* PROGRESS BAR */
+  .prog-bar-wrap{background:var(--surface2);border-radius:8px;height:8px;overflow:hidden;margin-top:6px;}
+  .prog-bar-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--sage),var(--sage-mid));transition:width .5s ease;}
+
+  /* MILESTONES */
+  .milestone-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;}
+  .milestone{background:var(--surface2);border-radius:var(--radius-sm);padding:12px;text-align:center;border:1px solid var(--border);}
+  .milestone.earned{background:var(--sage-light);border-color:var(--sage-mid);}
+  .milestone-icon{font-size:24px;margin-bottom:4px;}
+  .milestone-label{font-size:11px;font-weight:500;color:var(--text2);}
+  .milestone.earned .milestone-label{color:var(--sage);}
+
+  /* TABS */
+  .tabs{display:flex;gap:4px;padding:0 20px;margin-bottom:16px;overflow-x:auto;}
+  .tab{padding:7px 14px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;transition:var(--transition);border:1.5px solid var(--border2);background:var(--surface2);color:var(--text2);}
+  .tab.active{background:var(--sage);color:white;border-color:var(--sage);}
+
+  /* SCHEDULE GRID */
+  .schedule-grid{overflow-x:auto;}
+  .sched-table{width:100%;border-collapse:collapse;font-size:12px;}
+  .sched-table th{background:var(--surface2);color:var(--text2);font-weight:600;padding:8px 6px;text-align:center;font-size:11px;border:1px solid var(--border);}
+  .sched-table td{border:1px solid var(--border);padding:4px;}
+  .sched-table td input{background:transparent;border:none;outline:none;font-size:11px;width:100%;color:var(--text);font-family:'DM Sans',sans-serif;padding:2px 4px;}
+  .sched-table td input:focus{background:var(--sage-light);border-radius:4px;}
+  .sched-table tr:nth-child(odd) td{background:var(--surface);}
+  .sched-table tr:nth-child(even) td{background:var(--surface2);}
+  .sched-table .meal-label{font-weight:600;color:var(--text2);font-size:11px;text-align:center;background:var(--surface2)!important;}
+
+  /* MISC */
+  .toast-el{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:10px 20px;border-radius:20px;font-size:13px;font-weight:500;opacity:0;transition:all .3s;z-index:9998;pointer-events:none;white-space:nowrap;}
+  .toast-el.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .highlight-box{background:var(--sage-light);border-radius:var(--radius-sm);padding:12px 14px;font-size:13px;color:var(--sage);border-left:3px solid var(--sage);line-height:1.6;}
+  .empty-state{text-align:center;padding:30px 20px;color:var(--text3);font-size:13px;line-height:1.6;}
+  .empty-icon{font-size:36px;display:block;margin-bottom:10px;opacity:.4;}
+  .mt-8{margin-top:8px;} .mt-12{margin-top:12px;} .mt-16{margin-top:16px;}
+  .text-center{text-align:center;}
+  .distortion-chip{display:inline-block;padding:3px 10px;border-radius:6px;margin:3px 2px;font-size:11px;font-weight:500;cursor:pointer;background:var(--surface2);border:1px solid var(--border2);color:var(--text2);transition:var(--transition);}
+  .distortion-chip.sel{background:var(--lavender-light);color:var(--lavender);border-color:var(--lavender);}
+
+  .home-audio-card{margin:14px 20px 0;background:linear-gradient(135deg,var(--sage-light),var(--sky-light));border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:var(--shadow);}
+  .home-audio-text{font-size:12px;color:var(--text2);line-height:1.45;}
+  .home-audio-text strong{display:block;font-size:13px;color:var(--text);margin-bottom:2px;}
+  .audio-btn{border:0;border-radius:999px;background:var(--sage);color:white;font-size:12px;font-weight:700;padding:9px 13px;cursor:pointer;white-space:nowrap;box-shadow:var(--shadow);}
+  .audio-btn.active{background:var(--rose);}
+  .home-watermark{text-align:center;padding:14px 20px 30px;font-family:'DM Serif Display',serif;font-style:italic;font-size:13px;color:var(--text3);opacity:.58;letter-spacing:.02em;}
+
+  @media(min-width:481px){#app{border-left:1px solid var(--border);border-right:1px solid var(--border);}}
+  @media print{#topbar,#bottom-nav,.back-btn,#toast{display:none!important;}body{background:white;color:black;}.card{box-shadow:none;border:1px solid #ddd;}}
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="splash-icon">𝚿🧠</div>
+  <div class="splash-title">Vivir Sin Evitar</div>
+  <div class="splash-sub">Tu kit terapéutico personal</div>
+</div>
+
+<div id="topbar">
+  <div class="nav-brand"><span>𝚿🧠</span>Vivir Sin Evitar</div>
+  <div class="nav-actions">
+    <div class="btn-icon" id="ambient-audio-toggle" onclick="toggleAmbientAudio()" title="Ruido blanco relajante">🔉</div>
+    <div class="btn-icon" onclick="toggleDark()">🌙</div>
+    <div class="btn-icon" onclick="showWeekPicker()">📅</div>
+  </div>
+</div>
+
+<div id="app">
+
+  <!-- HOME -->
+  <div id="page-home" class="page active">
+    <div class="hero">
+      <div class="hero-greeting" id="greeting">Buenos días</div>
+      <div class="hero-title">Bienvenida Lucelly ¿Cómo te sientes hoy?</div>
+      <div class="week-pill" id="current-week-pill">🌱 Semana 1</div>
+    </div>
+    <div style="padding:16px 20px 0">
+      <div class="progress-section">
+        <div class="ring-wrap">
+          <svg width="72" height="72" viewBox="0 0 72 72">
+            <circle cx="36" cy="36" r="28" stroke="var(--border2)" stroke-width="6" fill="none"/>
+            <circle id="progress-ring-fill" cx="36" cy="36" r="28" stroke="var(--sage)" stroke-width="6" fill="none" stroke-dasharray="175.9" stroke-dashoffset="175.9" stroke-linecap="round"/>
+          </svg>
+          <div class="ring-center"><span id="ring-pct">0%</span><small>avance</small></div>
+        </div>
+        <div class="progress-info">
+          <div class="progress-label" id="prog-label">Comenzando el camino</div>
+          <div class="progress-sub" id="prog-sub">Cada pequeño paso cuenta. Estás haciendo un trabajo valioso.</div>
+        </div>
+      </div>
+    </div>
+    <div class="home-audio-card">
+      <div class="home-audio-text"><strong>Sonido relajante</strong>Activa ruido blanco suave para acompañar tus registros.</div>
+      <button class="audio-btn" id="ambient-audio-home" onclick="toggleAmbientAudio()">Activar</button>
+    </div>
+    <div class="section-title" style="margin-top:18px">Tu programa de 8 semanas</div>
+    <div class="weeks-list" id="weeks-list"></div>
+    <div class="home-watermark">Desarrollado por Gian Lucas Manotas Soto</div>
+  </div>
+
+  <!-- TOOLS PAGE -->
+  <div id="page-tools" class="page">
+    <div style="padding:20px 20px 0">
+      <div style="font-family:'DM Serif Display',serif;font-size:22px;margin-bottom:6px">Caja de Herramientas</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:20px">Recursos para cuando lo necesitas</div>
+    </div>
+    <div class="tabs" id="tools-tabs">
+      <div class="tab active" onclick="switchToolTab('breathing',this)">Respiración</div>
+      <div class="tab" onclick="switchToolTab('grounding',this)">Grounding</div>
+      <div class="tab" onclick="switchToolTab('affirmations',this)">Afirmaciones</div>
+    </div>
+    <div class="inner-body" style="padding-top:0">
+      <div id="tool-breathing">
+        <div class="card">
+          <div class="card-title"><div class="card-icon" style="background:var(--sky-light)">💨</div>Respiración 4-4-6</div>
+          <div style="font-size:12px;color:var(--text2);margin-bottom:16px;line-height:1.5">Inhala 4 seg → Sostén 4 seg → Exhala 6 seg. Activa el sistema parasimpático y reduce la activación física.</div>
+          <div class="breath-phase" id="bp-main">Toca el círculo para comenzar</div>
+          <div class="breath-circle" id="bc-main" onclick="startBreathing('main')">
+            <span id="bi-main" style="font-size:28px">🌬️</span>
+            <small id="bl-main">Iniciar</small>
+          </div>
+          <div class="breath-timer-text" id="bt-main">–</div>
+          <button class="breath-stop-btn" id="bs-main" onclick="stopBreathing('main')">Detener</button>
+          <div style="text-align:center;margin-top:12px;font-size:12px;color:var(--text3)">Ciclos: <strong id="bcount-main">0</strong></div>
+        </div>
+      </div>
+      <div id="tool-grounding" style="display:none">
+        <div class="card">
+          <div class="card-title"><div class="card-icon" style="background:var(--warm-light)">🌍</div>5-4-3-2-1 Grounding</div>
+          <div style="font-size:12px;color:var(--text2);margin-bottom:16px;line-height:1.5">Vuelve al presente nombrando lo que perciben tus sentidos.</div>
+          <div id="grounding-steps-main"></div>
+          <button class="btn btn-primary mt-12" onclick="initGrounding('grounding-steps-main')">Reiniciar</button>
+        </div>
+      </div>
+      <div id="tool-affirmations" style="display:none">
+        <div class="card">
+          <div class="card-title"><div class="card-icon" style="background:var(--lavender-light)">💬</div>Frases de afrontamiento</div>
+          <div class="affirmation-card mt-8">
+            <div class="affirmation-text" id="affirmation-text">La ansiedad no es peligrosa.</div>
+            <button class="btn-next-affirmation" onclick="nextAffirmation('affirmation-text')">Siguiente →</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">🗂️ Tarjetas terapéuticas</div>
+          <div id="therapy-cards-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GUIDE PAGE -->
+  <div id="page-guide" class="page">
+    <div style="background:linear-gradient(145deg,var(--sage-light) 0%,var(--bg) 70%);padding:28px 20px 24px;border-bottom:1px solid var(--border)">
+      <div style="font-size:13px;color:var(--text2);margin-bottom:4px">Tu programa personal</div>
+      <div style="font-family:'DM Serif Display',serif;font-size:26px;line-height:1.2;color:var(--text);margin-bottom:8px">Guía de uso</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.6">Lee esto antes de comenzar. Aquí encontrarás todo lo que necesitas saber para sacarle el máximo provecho a tu kit terapéutico.</div>
+    </div>
+
+    <div style="padding:20px">
+
+      <!-- Bienvenida -->
+      <div class="card" style="background:var(--sage-light);border-color:var(--sage-mid)">
+        <div style="font-size:22px;margin-bottom:8px">🌿</div>
+        <div style="font-family:'DM Serif Display',serif;font-size:17px;color:var(--sage);margin-bottom:8px">Bienvenida Lucelly a vivir sin evitar</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.7">
+          Esta aplicación es tu compañera terapéutica durante 8 semanas. Fue diseñada especialmente para ti, con herramientas basadas en terapia cognitivo-conductual para ayudarte a relacionarte de una manera más tranquila con la comida, tu cuerpo y las situaciones sociales.<br><br>
+          <strong style="color:var(--sage)">No hay respuestas correctas o incorrectas.</strong> Solo hay honestidad contigo misma, y eso ya es un acto valiente.
+        </div>
+      </div>
+
+      <!-- Cómo funciona -->
+      <div class="card">
+        <div class="card-title"><div class="card-icon" style="background:var(--sky-light)">📱</div>¿Cómo funciona la app?</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.8">
+          <div style="display:flex;gap:10px;margin-bottom:10px;align-items:flex-start">
+            <div style="width:24px;height:24px;border-radius:50%;background:var(--sage);color:white;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">1</div>
+            <div>Desde el <strong>Inicio</strong>, elige la semana activa y entra a sus actividades tocando la tarjeta. Las respuestas se almacenan localmente en tu navegador para proteger tu privacidad. No olvides presionar Guardar en cada semana a medida que avances. Además, evita cerrar la página del kit o la aplicación del navegador para no perder el progreso de las semanas completadas.</div>
+          </div>
+          <div style="display:flex;gap:10px;margin-bottom:10px;align-items:flex-start">
+            <div style="width:24px;height:24px;border-radius:50%;background:var(--sage);color:white;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">2</div>
+            <div>Completa las actividades de esa semana <strong>a tu propio ritmo,</strong>, durante la semana.</div>
+          </div>
+          <div style="display:flex;gap:10px;margin-bottom:10px;align-items:flex-start">
+            <div style="width:24px;height:24px;border-radius:50%;background:var(--sage);color:white;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">3</div>
+            <div>Cuando tengas una crisis o sientas ansiedad, ve a <strong>Herramientas</strong> para usar la respiración, el grounding o las frases de afrontamiento.</div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:flex-start">
+            <div style="width:24px;height:24px;border-radius:50%;background:var(--sage);color:white;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">4</div>
+            <div>Utiliza el botón 📅 ubicado en la barra superior para desbloquear la siguiente semana una vez completes la semana actual.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Las 8 semanas -->
+      <div class="card">
+        <div class="card-title"><div class="card-icon" style="background:var(--lavender-light)">🗓️</div>Tu recorrido de 8 semanas</div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+
+          <div style="display:flex;gap:12px;align-items:flex-start;padding:10px;background:var(--lavender-light);border-radius:10px;border-left:3px solid var(--lavender)">
+            <div style="font-size:18px">💭</div>
+            <div><div style="font-size:12px;font-weight:700;color:var(--lavender)">SEMANA 1 — Pensamientos automáticos</div><div style="font-size:12px;color:var(--text2);margin-top:2px;line-height:1.5">Identifica pensamientos automáticos, distorsiones cognitivas y respuestas más equilibradas.</div></div>
+          </div>
+
+          <div style="display:flex;gap:12px;align-items:flex-start;padding:10px;background:var(--warm-light);border-radius:10px;border-left:3px solid var(--warm)">
+            <div style="font-size:18px">🔄</div>
+            <div><div style="font-size:12px;font-weight:700;color:var(--warm)">SEMANA 2 — Ciclo de ansiedad</div><div style="font-size:12px;color:var(--text2);margin-top:2px;line-height:1.5">Observa el patrón completo: situación, pensamiento, emoción, cuerpo y conducta.</div></div>
+          </div>
+
+          <div style="display:flex;gap:12px;align-items:flex-start;padding:10px;background:var(--sky-light);border-radius:10px;border-left:3px solid var(--sky)">
+            <div style="font-size:18px">💨</div>
+            <div><div style="font-size:12px;font-weight:700;color:var(--sky)">SEMANA 3 — Regulación fisiológica</div><div style="font-size:12px;color:var(--text2);margin-top:2px;line-height:1.5">Practica respiración guiada, grounding y frases de afrontamiento para regular tu cuerpo.</div></div>
+          </div>
+
+          <div style="display:flex;gap:12px;align-items:flex-start;padding:10px;background:var(--rose-light);border-radius:10px;border-left:3px solid var(--rose)">
+            <div style="font-size:18px">🎟️</div>
+            <div><div style="font-size:12px;font-weight:700;color:var(--rose)">SEMANA 4 — Activación social</div><div style="font-size:12px;color:var(--text2);margin-top:2px;line-height:1.5">Elige planes sociales graduales, películas, lugares de Medellín y podcasts para practicar conexión sin evitar.</div></div>
+          </div>
+
+          <div style="display:flex;gap:12px;align-items:flex-start;padding:10px;background:var(--gold-light);border-radius:10px;border-left:3px solid var(--gold)">
+            <div style="font-size:18px">👥</div>
+            <div><div style="font-size:12px;font-weight:700;color:var(--gold)">SEMANA 5 — Exposición social</div><div style="font-size:12px;color:var(--text2);margin-top:2px;line-height:1.5">Realiza pequeños retos sociales para reducir la evitación y aumentar confianza.</div></div>
+          </div>
+
+          <div style="display:flex;gap:12px;align-items:flex-start;padding:10px;background:var(--sky-light);border-radius:10px;border-left:3px solid var(--sky)">
+            <div style="font-size:18px">🌙</div>
+            <div><div style="font-size:12px;font-weight:700;color:var(--sky)">SEMANA 6 — Cronograma de sueño</div><div style="font-size:12px;color:var(--text2);margin-top:2px;line-height:1.5">Define una rutina de sueño y activa recordatorios antes de dormir.</div></div>
+          </div>
+
+          <div style="display:flex;gap:12px;align-items:flex-start;padding:10px;background:var(--sage-light);border-radius:10px;border-left:3px solid var(--sage)">
+            <div style="font-size:18px">🌱</div>
+            <div><div style="font-size:12px;font-weight:700;color:var(--sage)">SEMANA 7 — Regulación básica</div><div style="font-size:12px;color:var(--text2);margin-top:2px;line-height:1.5">Registra comida, sueño y señales corporales para conocerte sin juzgarte.</div></div>
+          </div>
+
+          <div style="display:flex;gap:12px;align-items:flex-start;padding:10px;background:var(--lavender-light);border-radius:10px;border-left:3px solid var(--lavender)">
+            <div style="font-size:18px">✨</div>
+            <div><div style="font-size:12px;font-weight:700;color:var(--lavender)">SEMANA 8 — Autoestima</div><div style="font-size:12px;color:var(--text2);margin-top:2px;line-height:1.5">Un diario para reconocer tus logros, celebrar lo que hiciste a pesar del miedo y fortalecer la relación contigo misma. Al final de esta semana 8 hay un boton que dice "Imprimir" si deseas puedes guardar un pdf y imprimir todas tus respuestas del kit </div></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Consejos -->
+      <div class="card">
+        <div class="card-title"><div class="card-icon" style="background:var(--warm-light)">💡</div>Consejos para aprovecharla mejor</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.8">
+          <div style="display:flex;gap:8px;margin-bottom:8px"><span>🕐</span><span><strong>Úsala todos los días,</strong> aunque sea 5 minutos. La constancia es más importante que la intensidad.</span></div>
+          <div style="display:flex;gap:8px;margin-bottom:8px"><span>📵</span><span><strong>Busca un momento tranquilo</strong> para registrar, sin distracciones. Tu reflexión merece ese espacio.</span></div>
+          <div style="display:flex;gap:8px;margin-bottom:8px"><span>💨</span><span><strong>Ante una crisis,</strong> ve directo a Herramientas. La respiración 4-4-6 es tu primera herramienta.</span></div>
+          <div style="display:flex;gap:8px;margin-bottom:8px"><span>🚫</span><span><strong>No te saltes semanas.</strong> Cada una construye sobre la anterior. Si sientes que necesitas más tiempo en una, está bien quedarte.</span></div>
+          <div style="display:flex;gap:8px;margin-bottom:8px"><span>🤝</span><span><strong>Comparte con tu terapeuta</strong> lo que registras. Esta app es un complemento de tu proceso terapéutico, no un reemplazo.</span></div>
+          <div style="display:flex;gap:8px"><span>🌱</span><span><strong>Sé amable contigo misma.</strong> Los días difíciles también son parte del proceso. No hay que hacerlo perfecto, solo seguir intentándolo.</span></div>
+        </div>
+      </div>
+
+      <!-- Sobre la ansiedad -->
+      <div class="card">
+        <div class="card-title"><div class="card-icon" style="background:var(--rose-light)">🧠</div>Lo que necesitas saber sobre tu ansiedad</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.8">
+          <div style="display:flex;gap:8px;margin-bottom:8px"><span>✅</span><span>La ansiedad <strong>no es peligrosa.</strong> Se siente horrible, pero no te va a hacer daño.</span></div>
+          <div style="display:flex;gap:8px;margin-bottom:8px"><span>✅</span><span>Las sensaciones físicas (náuseas, mareos, taquicardia) son <strong>respuestas normales del sistema nervioso,</strong> no señales de que algo malo va a pasar.</span></div>
+          <div style="display:flex;gap:8px;margin-bottom:8px"><span>✅</span><span>Un pensamiento no es una realidad. <strong>Pensar "voy a vomitar" no significa que vayas a vomitar.</strong></span></div>
+          <div style="display:flex;gap:8px;margin-bottom:8px"><span>✅</span><span>La ansiedad siempre <strong>sube, llega a un pico y baja sola.</strong> Si no escapas, tu cerebro aprende que puede tolerarla.</span></div>
+          <div style="display:flex;gap:8px"><span>✅</span><span>La evitación <strong>mantiene y alimenta el miedo.</strong> Cada vez que te acercas a lo que temes, estás enseñándole a tu cerebro que es seguro.</span></div>
+        </div>
+      </div>
+
+      <!-- Mensaje final -->
+      <div class="card" style="background:var(--lavender-light);border-color:rgba(142,137,192,.25);text-align:center;padding:24px">
+        <div style="font-size:28px;margin-bottom:10px">🌿</div>
+        <div style="font-family:'DM Serif Display',serif;font-size:17px;color:var(--lavender);line-height:1.6;margin-bottom:10px">"El coraje no es la ausencia del miedo.<br>Es decidir que algo más es más importante que el miedo."</div>
+        <div style="font-size:12px;color:var(--text3)">Estás aquí. Eso ya es un acto de valentía.</div>
+      </div>
+
+      <div style="height:8px"></div>
+    </div>
+  </div>
+
+  <!-- WEEK PAGE -->
+  <div id="page-week" class="page">
+    <div class="inner-header">
+      <div class="back-btn" onclick="goHome()">←</div>
+      <div>
+        <div class="inner-title" id="week-view-title">Semana</div>
+        <div class="inner-sub" id="week-view-sub"></div>
+      </div>
+    </div>
+    <div id="week-content" class="inner-body"></div>
+  </div>
+
+</div>
+
+<div id="bottom-nav">
+  <div class="nav-item active" onclick="showPage('home',this)"><div class="icon">🏠</div><span>Inicio</span></div>
+  <div class="nav-item" onclick="showPage('guide',this)"><div class="icon">📖</div><span>Guía</span></div>
+  <div class="nav-item" onclick="showPage('tools',this)"><div class="icon">🧰</div><span>Herramientas</span></div>
+</div>
+<div id="toast" class="toast-el"></div>
+
+<script>
+// ── STORAGE ──────────────────────────────────────────────────────────────────
+const S = (() => {
+  const KEY = 'calma_v3';
+  let d = {};
+  try { d = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) {}
+  const def = {
+    currentWeek:1, dark:false,
+    foodSchedule:{}, sleepSchedule:{},
+    foodLogs:[], sleepLogs:[], thoughtLogs:[], achievementLogs:[],
+    cycleRegisters:[], foodHierarchy:{safe:[],mid:[],high:[]},
+    exposureLogs:[], socialChallenges:[], copingPlan:{}, breathCounts:{}, avoidanceLogs:[], socialInsightLogs:[], sleepReminderEnabled:false
+  };
+  Object.keys(def).forEach(k=>{ if(d[k]===undefined) d[k]=def[k]; });
+  const save=()=>{ try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){} };
+  return { get:k=>d[k], set:(k,v)=>{d[k]=v;save();}, save };
+})();
+
+// ── SPLASH ───────────────────────────────────────────────────────────────────
+setTimeout(()=>{
+  const s=document.getElementById('splash');
+  s.classList.add('hide');
+  setTimeout(()=>s.remove(),600);
+},1600);
+
+// ── DARK MODE ────────────────────────────────────────────────────────────────
+if(S.get('dark')) document.documentElement.setAttribute('data-dark','');
+function toggleDark(){
+  const d=!S.get('dark'); S.set('dark',d);
+  d ? document.documentElement.setAttribute('data-dark','') : document.documentElement.removeAttribute('data-dark');
+}
+
+// ── GREETING ─────────────────────────────────────────────────────────────────
+const h=new Date().getHours();
+document.getElementById('greeting').textContent = h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches';
+
+// ── TOAST ────────────────────────────────────────────────────────────────────
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2500);
+}
+
+// ── NAVIGATION ───────────────────────────────────────────────────────────────
+function showPage(name,navEl){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(navEl) navEl.classList.add('active');
+  if(name==='home') renderHome();
+}
+function goHome(){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-home').classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelector('#bottom-nav .nav-item').classList.add('active');
+  renderHome();
+}
+
+// ── WEEKS DATA (nuevo orden) ──────────────────────────────────────────────────
+const WEEKS = [
+  { n:1, name:'Pensamientos automáticos',sub:'Identificación cognitiva',           icon:'💭', color:'lavender' },
+  { n:2, name:'Ciclo de ansiedad',       sub:'Reconocer mis patrones',             icon:'🔄', color:'warm' },
+  { n:3, name:'Regulación fisiológica',  sub:'Herramientas para crisis',           icon:'💨', color:'sky'  },
+  { n:4, name:'Activación social',     sub:'Planes, conexión e insight',        icon:'🎟️', color:'rose' },
+  { n:5, name:'Exposición social',       sub:'Reducir evitación social',           icon:'👥', color:'gold' },
+  { n:6, name:'Cronograma de sueño',     sub:'Rutina nocturna y recordatorios',    icon:'🌙', color:'sky'  },
+  { n:7, name:'Regulación básica',       sub:'Registro vs. cronograma',            icon:'🌱', color:'sage' },
+  { n:8, name:'Autoestima',              sub:'Regulación emocional',               icon:'✨', color:'lavender' }
+];
+
+// ── HOME RENDER ───────────────────────────────────────────────────────────────
+function renderHome(){
+  const cw=S.get('currentWeek');
+  document.getElementById('current-week-pill').textContent=`🌱 Semana ${cw} de 8`;
+  const pct=Math.round((cw-1)/7*100);
+  const clampedPct=Math.min(pct,100);
+  document.getElementById('ring-pct').textContent=clampedPct+'%';
+  document.getElementById('progress-ring-fill').style.strokeDashoffset=175.9*(1-clampedPct/100);
+  document.getElementById('prog-label').textContent=clampedPct===0?'Comenzando el camino':clampedPct<50?'Buen progreso':clampedPct<100?'En la recta final':'¡Programa completado!';
+  document.getElementById('prog-sub').textContent=['Cada pequeño paso cuenta. Estás haciendo un trabajo valioso.','Semana '+cw+' activa. Sigue así, lo estás haciendo muy bien.','Has llegado lejos. Confía en el proceso.','Has completado las 8 semanas. Eres increíblemente valiente.'][Math.min(Math.floor((cw-1)/3),3)];
+  const list=document.getElementById('weeks-list');
+  list.innerHTML='';
+  WEEKS.forEach(w=>{
+    const locked=w.n>cw, completed=w.n<cw, active=w.n===cw;
+    const div=document.createElement('div');
+    div.className=`week-card ${locked?'locked':''} ${completed?'completed':''}`;
+    div.innerHTML=`
+      <div class="week-num">
+        <span style="font-size:9px;text-transform:uppercase;font-weight:600;letter-spacing:.04em;color:${completed?'rgba(255,255,255,.8)':'var(--text3)'}">SEM</span>
+        <strong style="color:${completed?'white':'var(--text)'}">${w.n}</strong>
+        ${completed?'<span style="font-size:10px">✓</span>':''}
+      </div>
+      <div class="week-info">
+        <div class="week-name">${w.icon} ${w.name}</div>
+        <div class="week-desc">${w.sub}</div>
+      </div>
+      <div class="week-badge ${active?'badge-active':completed?'badge-done':'badge-locked'}">${active?'Activa':completed?'Lista':'🔒'}</div>`;
+    if(!locked) div.onclick=()=>openWeek(w.n);
+    list.appendChild(div);
+  });
+}
+
+// ── WEEK PICKER ───────────────────────────────────────────────────────────────
+function showWeekPicker(){
+  const cw=S.get('currentWeek');
+  const overlay=document.createElement('div');
+  overlay.style='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9000;display:flex;align-items:flex-end;justify-content:center';
+  overlay.innerHTML=`<div style="background:var(--surface);border-radius:20px 20px 0 0;max-width:480px;width:100%;padding:20px">
+    <div style="font-weight:600;font-size:15px;margin-bottom:12px">Ir a la semana:</div>
+    <select id="wps" style="margin-bottom:14px">${WEEKS.map(w=>`<option value="${w.n}" ${w.n===cw?'selected':''}>${w.icon} Semana ${w.n}: ${w.name}</option>`).join('')}</select>
+    <button class="btn btn-primary btn-sm" onclick="pickWeek()">Desbloquear 🔓</button>
+    <button class="btn btn-outline btn-sm mt-8" onclick="this.closest('div[style]').parentElement.remove()">Cancelar</button>
+  </div>`;
+  overlay.onclick=e=>{ if(e.target===overlay) overlay.remove(); };
+  document.body.appendChild(overlay);
+  window._wo=overlay;
+}
+function pickWeek(){
+  const sel=document.getElementById('wps');
+  if(sel){ S.set('currentWeek',parseInt(sel.value)); renderHome(); }
+  if(window._wo) window._wo.remove();
+  toast('Semana actualizada');
+}
+
+// ── OPEN WEEK ─────────────────────────────────────────────────────────────────
+function openWeek(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-week').classList.add('active');
+  const w=WEEKS[n-1];
+  document.getElementById('week-view-title').textContent=`Semana ${n}: ${w.name}`;
+  document.getElementById('week-view-sub').textContent=w.sub;
+  const c=document.getElementById('week-content');
+  c.innerHTML='';
+  [renderW4,renderW5,renderW6,renderW1,renderW7,renderW2,renderW3,renderW8][n-1](c);
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// S1 – EXPOSICIÓN ALIMENTARIA
+// ══════════════════════════════════════════════════════════════════════════════
+function renderW1(el){
+  el.innerHTML=`
+    <div class="card">
+      <div class="card-title"><div class="card-icon" style="background:var(--rose-light)">🎟️</div>Semana social: conexión sin evitar</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:14px">El objetivo no es exponerte de golpe ni hablar de comida. Es practicar presencia, vínculo y pequeñas decisiones sociales mientras observas qué hace la evitación: qué promete, qué te quita y qué podrías intentar diferente.</div>
+      <div class="highlight-box">
+        Elige una actividad pequeña, hazla con amabilidad y luego registra el insight: ¿qué predijo mi ansiedad?, ¿qué pasó realmente?, ¿qué descubrí de mí?
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="card-icon" style="background:var(--sage-light)">🌿</div>Lugares para visitar en Medellín</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        ${[
+          ['Jardín Botánico','Caminar, sentarte a observar, tomar fotos de plantas y practicar estar presente.'],
+          ['Parques del Río','Plan suave para caminar, conversar o hacer picnic sin presión.'],
+          ['Parque Explora / Planetario','Actividad con tema de conversación listo: ciencia, salas, exposiciones.'],
+          ['Museo de Antioquia y Plaza Botero','Plan cultural corto: mirar una obra y comentar qué emoción produce.'],
+          ['Ciudad del Río / Museo MAMM','Buen punto para caminar, ver arte o tomar algo con calma.'],
+          ['Pueblito Paisa','Plan breve para mirar la ciudad y practicar una salida de baja exigencia.']
+        ].map(([title,body])=>`<div class="log-item" style="border-left-color:var(--sage)"><strong>${title}</strong><div style="font-size:12px;color:var(--text2);margin-top:3px">${body}</div></div>`).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="card-icon" style="background:var(--gold-light)">🤝</div>Planes para socializar</div>
+      <div class="chips" style="margin-bottom:12px">
+        ${[
+          'Caminar 20 minutos con alguien de confianza',
+          'Invitar a una amiga a un café corto',
+          'Ir a una clase grupal tranquila',
+          'Visitar una librería y pedir una recomendación',
+          'Hacer una videollamada de 10 minutos',
+          'Ir a cine y comentar la película después',
+          'Preguntar a alguien cómo estuvo su día',
+          'Asistir a un evento cultural y quedarte 30 minutos'
+        ].map(p=>`<div class="chip" onclick="toggleChip(this,'social-plan','${p.replace(/'/g,"\'")}')">${p}</div>`).join('')}
+      </div>
+      <div class="form-group">
+        <label>Plan elegido o propio</label>
+        <input type="text" id="soc-plan-custom" placeholder="Escribe tu plan si no está en la lista...">
+      </div>
+      <div class="form-group">
+        <label>Antes del plan: ¿qué predice mi ansiedad?</label>
+        <textarea id="soc-prediction" placeholder="Ej: me voy a sentir incómoda, no sabré qué decir, voy a querer irme..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Después del plan: ¿qué pasó realmente?</label>
+        <textarea id="soc-reality" placeholder="Describe hechos, no juicios..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Insight: ¿qué aprendí sobre mi evitación?</label>
+        <textarea id="soc-insight" placeholder="Ej: mi ansiedad subió, pero bajó; pude quedarme más de lo esperado..."></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="saveSocialInsight()">Guardar insight social</button>
+      <div id="social-insight-logs" class="log-list mt-12"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="card-icon" style="background:var(--lavender-light)">🎬</div>Películas para conversar</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:10px">Elige una y úsala como excusa social: verla con alguien, escribirle a alguien qué te dejó o conversar 10 minutos sobre una escena.</div>
+      <div class="chips">
+        ${['Intensamente','Soul','Little Miss Sunshine','Wonder','El lado bueno de las cosas','Comer, rezar, amar','Amélie','Julie & Julia'].map(m=>`<div class="chip">${m}</div>`).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="card-icon" style="background:var(--sky-light)">🎧</div>Podcasts para escuchar en Spotify</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        ${[
+          ['Clínica de la Ansiedad','Para entender miedo, ansiedad y evitación con lenguaje claro.'],
+          ['Terapia Cognitivo Conductual','Para trabajar pensamientos, conductas y herramientas prácticas.'],
+          ['Entiende Tu Mente','Episodios cortos para conversar sobre emociones y hábitos.'],
+          ['Psicoeducación Hoy','Para aprender estrategias psicológicas y observar patrones.'],
+          ['Cómo vivir con calma','Para abrir conversación sobre bienestar y autocuidado.']
+        ].map(([title,body])=>`<div class="log-item" style="border-left-color:var(--sky)"><strong>${title}</strong><div style="font-size:12px;color:var(--text2);margin-top:3px">${body}</div></div>`).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="card-icon" style="background:var(--warm-light)">🎲</div>Mini juego: detective de evitación</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:12px">Elige una tarjeta. Respóndela en voz alta, por escrito o con alguien de confianza.</div>
+      <div id="avoidance-game-card" class="highlight-box" style="text-align:center;min-height:74px;display:flex;align-items:center;justify-content:center">Presiona “Nueva tarjeta” para empezar.</div>
+      <button class="btn btn-primary mt-12" onclick="nextAvoidanceCard()">Nueva tarjeta</button>
+    </div>`;
+  renderSocialInsightLogs();
+}
+
+const AVOIDANCE_CARDS=[
+  '¿Qué me promete la evitación en este momento?',
+  '¿Qué costo tiene evitar este plan social una vez más?',
+  'Si mi ansiedad pudiera hablar, ¿qué exageraría?',
+  '¿Cuál sería una versión 10% más valiente de esta situación?',
+  '¿Qué evidencia tengo de que puedo tolerar incomodidad?',
+  '¿Qué haría hoy si no necesitara sentirme 100% segura?',
+  '¿Qué persona segura podría acompañarme o saber de mi plan?',
+  '¿Qué aprendí la última vez que me quedé un poco más?'
+];
+function nextAvoidanceCard(){
+  const el=document.getElementById('avoidance-game-card');
+  if(!el)return;
+  const idx=Math.floor(Math.random()*AVOIDANCE_CARDS.length);
+  el.textContent=AVOIDANCE_CARDS[idx];
+}
+function saveSocialInsight(){
+  const selected=getChip('social-plan');
+  const custom=document.getElementById('soc-plan-custom')?.value.trim();
+  const plan=custom||selected;
+  if(!plan){toast('Elige o escribe un plan social');return;}
+  const log={
+    id:Date.now(),
+    plan,
+    prediction:document.getElementById('soc-prediction')?.value.trim(),
+    reality:document.getElementById('soc-reality')?.value.trim(),
+    insight:document.getElementById('soc-insight')?.value.trim(),
+    date:new Date().toLocaleDateString('es-CO',{day:'numeric',month:'short'})
+  };
+  const logs=S.get('socialInsightLogs')||[];
+  logs.unshift(log);
+  S.set('socialInsightLogs',logs.slice(0,30));
+  ['soc-plan-custom','soc-prediction','soc-reality','soc-insight'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  toast('✓ Insight social guardado');
+  renderSocialInsightLogs();
+}
+function renderSocialInsightLogs(){
+  const el=document.getElementById('social-insight-logs');
+  if(!el)return;
+  const logs=(S.get('socialInsightLogs')||[]).slice(0,5);
+  el.innerHTML=logs.length?logs.map(l=>`<div class="log-item" style="border-left-color:var(--rose)"><strong>${l.plan}</strong>${l.insight?`<div style="font-size:12px;color:var(--text2);margin-top:3px;font-style:italic">"${l.insight}"</div>`:''}<div class="log-date">${l.date}</div></div>`).join(''):'<div class="empty-state"><span class="empty-icon">🎟️</span>Aquí aparecerán tus insights sociales</div>';
+}
+
+
+
+// ══════════════════════════════════════════════════════════════════════════════
+// S2 – CRONOGRAMA SEMANAL
+// ══════════════════════════════════════════════════════════════════════════════
+const DAYS=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const MEALS=['Desayuno','Almuerzo','Cena','Snack'];
+
+function renderW2(el){
+  el.innerHTML=`
+    <div class="card">
+      <div class="card-title"><div class="card-icon" style="background:var(--lavender-light)">🌙</div>Cronograma de sueño — esta semana</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:12px;line-height:1.5">Define tu horario de sueño ideal para cada día. La rutina mejora la calidad del descanso y reduce la vulnerabilidad a la ansiedad.</div>
+      <div class="schedule-grid">
+        <table class="sched-table" id="sleep-sched-table"></table>
+      </div>
+      <button class="btn btn-primary mt-12" onclick="saveSleepSchedule()">💾 Guardar cronograma</button>
+      <button class="btn btn-outline btn-sm mt-8" onclick="toggleSleepReminders()">🔔 Activar recordatorios de sueño</button>
+      <div style="font-size:11px;color:var(--text3);margin-top:8px;line-height:1.5">El navegador puede avisarte 30 minutos antes de la hora de dormir programada. Debes permitir notificaciones y mantener el navegador abierto.</div>
+    </div>`;
+  renderSleepScheduleTable();
+  updateSleepReminderButton();
+}
+
+
+function renderFoodScheduleTable(){
+  const el=document.getElementById('food-sched-table');
+  if(!el)return;
+  const sched=S.get('foodSchedule')||{};
+  let html=`<thead><tr><th style="width:70px">Comida</th>${DAYS.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>`;
+  MEALS.forEach(m=>{
+    html+=`<tr><td class="meal-label">${m}</td>${DAYS.map(d=>{
+      const key=`${m}_${d}`;
+      const val=sched[key]||'';
+      return `<td><input type="text" value="${val}" placeholder="..." onchange="updateFoodSched('${key}',this.value)" style="min-width:60px"></td>`;
+    }).join('')}</tr>`;
+  });
+  html+='</tbody>';
+  el.innerHTML=html;
+}
+
+function renderSleepScheduleTable(){
+  const el=document.getElementById('sleep-sched-table');
+  if(!el)return;
+  const sched=S.get('sleepSchedule')||{};
+  let html=`<thead><tr><th style="width:70px">Horario</th>${DAYS.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>`;
+  ['Dormir','Despertar'].forEach(row=>{
+    html+=`<tr><td class="meal-label">${row}</td>${DAYS.map(d=>{
+      const key=`${row}_${d}`;
+      const val=sched[key]||'';
+      return `<td><input type="text" value="${val}" placeholder="22:00" onchange="updateSleepSched('${key}',this.value)" style="min-width:52px"></td>`;
+    }).join('')}</tr>`;
+  });
+  html+='</tbody>';
+  el.innerHTML=html;
+}
+
+function updateFoodSched(key,val){ const s=S.get('foodSchedule'); s[key]=val; S.set('foodSchedule',s); }
+function updateSleepSched(key,val){ const s=S.get('sleepSchedule'); s[key]=val; S.set('sleepSchedule',s); }
+function saveFoodSchedule(){ toast('✓ Cronograma de comidas guardado'); }
+function saveSleepSchedule(){
+  toast('✓ Cronograma de sueño guardado');
+  if(S.get('sleepReminderEnabled')) scheduleSleepReminder();
+}
+
+let sleepReminderTimer=null;
+function dayKeyForDate(date){
+  return ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][date.getDay()];
+}
+function parseSleepTime(value){
+  const m=String(value||'').match(/^(\d{1,2})[:.](\d{2})$/);
+  if(!m) return null;
+  const h=parseInt(m[1],10), min=parseInt(m[2],10);
+  if(h<0||h>23||min<0||min>59) return null;
+  return {h,min};
+}
+function nextSleepReminderDate(){
+  const sched=S.get('sleepSchedule')||{};
+  const now=new Date();
+  let best=null;
+  for(let offset=0;offset<8;offset++){
+    const d=new Date(now);
+    d.setDate(now.getDate()+offset);
+    const key='Dormir_'+dayKeyForDate(d);
+    const parsed=parseSleepTime(sched[key]);
+    if(!parsed) continue;
+    const target=new Date(d);
+    target.setHours(parsed.h,parsed.min,0,0);
+    target.setMinutes(target.getMinutes()-30);
+    if(target>now && (!best || target<best)) best=target;
+  }
+  return best;
+}
+function scheduleSleepReminder(){
+  if(sleepReminderTimer) clearTimeout(sleepReminderTimer);
+  if(!S.get('sleepReminderEnabled')) return;
+  const target=nextSleepReminderDate();
+  if(!target){ toast('Agrega una hora de dormir válida, ejemplo 22:00'); return; }
+  const delay=Math.min(target.getTime()-Date.now(), 2147483647);
+  sleepReminderTimer=setTimeout(()=>{
+    showSleepNotification();
+    scheduleSleepReminder();
+  }, delay);
+}
+function showSleepNotification(){
+  const title='Hora de preparar tu sueño';
+  const body='En 30 minutos empieza tu horario de dormir. Baja luces, respira y prepara tu rutina.';
+  if('Notification' in window && Notification.permission==='granted'){
+    new Notification(title,{body});
+  }else{
+    toast('🌙 '+body);
+  }
+}
+function updateSleepReminderButton(){
+  const btn=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('recordatorios de sueño'));
+  if(btn) btn.textContent=S.get('sleepReminderEnabled')?'🔕 Desactivar recordatorios de sueño':'🔔 Activar recordatorios de sueño';
+}
+function toggleSleepReminders(){
+  if(!('Notification' in window)){
+    toast('Este navegador no soporta notificaciones');
+    return;
+  }
+  const enable=async()=>{
+    S.set('sleepReminderEnabled',true);
+    scheduleSleepReminder();
+    updateSleepReminderButton();
+    toast('🔔 Recordatorios de sueño activados');
+  };
+  if(S.get('sleepReminderEnabled')){
+    S.set('sleepReminderEnabled',false);
+    if(sleepReminderTimer) clearTimeout(sleepReminderTimer);
+    updateSleepReminderButton();
+    toast('Recordatorios desactivados');
+  }else if(Notification.permission==='granted'){
+    enable();
+  }else if(Notification.permission!=='denied'){
+    Notification.requestPermission().then(p=>{ if(p==='granted') enable(); else toast('No se activaron las notificaciones'); });
+  }else{
+    toast('Activa permisos de notificación en el navegador');
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// S3 – REGULACIÓN BÁSICA (registro vs cronograma)
+// ══════════════════════════════════════════════════════════════════════════════
+function renderW3(el){
+  el.innerHTML=`
+    <div class="card">
+      <div class="card-title"><div class="card-icon" style="background:var(--sage-light)">🍽️</div>Registro de comidas de hoy</div>
+      <div class="form-group">
+        <label>Comida del día</label>
+        <div class="chips">
+          <div class="chip" onclick="toggleChip(this,'meal3','Desayuno')">Desayuno</div>
+          <div class="chip" onclick="toggleChip(this,'meal3','Almuerzo')">Almuerzo</div>
+          <div class="chip" onclick="toggleChip(this,'meal3','Cena')">Cena</div>
+          <div class="chip" onclick="toggleChip(this,'meal3','Snack')">Snack</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>¿Qué comiste?</label>
+        <input type="text" id="f3-what" placeholder="Describe los alimentos...">
+      </div>
+      <div class="form-group">
+        <label>¿Dónde comiste?</label>
+        <select id="f3-where">
+          <option value="">Selecciona...</option>
+          <option>En casa sola</option><option>En casa acompañada</option>
+          <option>Restaurante</option><option>Trabajo/Colegio</option><option>Otro</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Ansiedad antes de comer (0-10)</label>
+        <div class="range-wrap">
+          <input type="range" min="0" max="10" value="0" id="f3-before" step="1" oninput="this.nextElementSibling.textContent=this.value">
+          <div class="range-val">0</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Ansiedad después de comer (0-10)</label>
+        <div class="range-wrap">
+          <input type="range" min="0" max="10" value="0" id="f3-after" step="1" oninput="this.nextElementSibling.textContent=this.value">
+          <div class="range-val">0</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Alimentos evitados (opcional)</label>
+        <input type="text" id="f3-avoided" placeholder="Ej: carne, leche...">
+      </div>
+      <button class="btn btn-primary" onclick="saveFood3()">Guardar registro</button>
+      <div id="f3-logs" class="log-list mt-12"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 Registros de comida</div>
+      <div id="food-compliance-bar"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="card-icon" style="background:var(--sky-light)">🌙</div>Registro de sueño de anoche</div>
+      <div class="form-row">
+        <div class="form-group" style="margin-bottom:0"><label>Me dormí a las</label><input type="time" id="s3-start" value="22:30"></div>
+        <div class="form-group" style="margin-bottom:0"><label>Me desperté a las</label><input type="time" id="s3-end" value="07:00"></div>
+      </div>
+      <div class="form-group mt-12">
+        <label>Calidad del sueño (0-10)</label>
+        <div class="range-wrap">
+          <input type="range" min="0" max="10" value="5" id="s3-quality" step="1" oninput="this.nextElementSibling.textContent=this.value">
+          <div class="range-val">5</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>¿Cómo amaneciste?</label>
+        <div class="chips">
+          <div class="chip" onclick="toggleChip(this,'feel3','Descansada')">Descansada</div>
+          <div class="chip" onclick="toggleChip(this,'feel3','Cansada')">Cansada</div>
+          <div class="chip" onclick="toggleChip(this,'feel3','Ansiosa')">Ansiosa</div>
+          <div class="chip" onclick="toggleChip(this,'feel3','Bien')">Bien</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="saveSleep3()">Guardar sueño</button>
+      <div id="s3-logs" class="log-list mt-12"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 Cumplimiento vs cronograma — sueño</div>
+      <div id="sleep-compliance-bar"></div>
+    </div>`;
+
+  renderFood3Logs();
+  renderSleep3Logs();
+  renderComplianceBars();
+}
+
+function saveFood3(){
+  const what=document.getElementById('f3-what')?.value.trim();
+  if(!what){toast('¿Qué comiste?');return;}
+  const log={id:Date.now(),meal:getChip('meal3')||'Comida',what,where:document.getElementById('f3-where')?.value,before:document.getElementById('f3-before')?.value,after:document.getElementById('f3-after')?.value,avoided:document.getElementById('f3-avoided')?.value,date:new Date().toLocaleDateString('es-CO',{day:'numeric',month:'short'})};
+  const logs=S.get('foodLogs');logs.unshift(log);S.set('foodLogs',logs.slice(0,30));
+  document.getElementById('f3-what').value='';
+  document.getElementById('f3-avoided').value='';
+  toast('✓ Comida registrada');
+  renderFood3Logs();
+  renderComplianceBars();
+}
+function renderFood3Logs(){
+  const el=document.getElementById('f3-logs');
+  if(!el)return;
+  const logs=S.get('foodLogs').slice(0,5);
+  el.innerHTML=logs.length?logs.map(l=>`<div class="log-item"><strong>${l.meal}: ${l.what}</strong>${l.where?' · '+l.where:''}<div>Ansiedad: ${l.before}→${l.after}/10${l.avoided?' · Evitó: '+l.avoided:''}</div><div class="log-date">${l.date}</div><button class="log-delete" onclick="deleteLog('foodLogs',${l.id},renderFood3Logs)">✕</button></div>`).join(''):'<div class="empty-state"><span class="empty-icon">🍽️</span>Sin registros aún</div>';
+}
+function saveSleep3(){
+  const start=document.getElementById('s3-start')?.value;
+  const end=document.getElementById('s3-end')?.value;
+  if(!start||!end){toast('Completa las horas');return;}
+  const log={id:Date.now(),start,end,quality:document.getElementById('s3-quality')?.value,feel:getChip('feel3')||'',date:new Date().toLocaleDateString('es-CO',{day:'numeric',month:'short'})};
+  const logs=S.get('sleepLogs');logs.unshift(log);S.set('sleepLogs',logs.slice(0,14));
+  toast('✓ Sueño registrado');
+  renderSleep3Logs();
+  renderComplianceBars();
+}
+function renderSleep3Logs(){
+  const el=document.getElementById('s3-logs');
+  if(!el)return;
+  const logs=S.get('sleepLogs').slice(0,5);
+  el.innerHTML=logs.length?logs.map(l=>`<div class="log-item"><strong>${l.start} → ${l.end}</strong>${l.feel?' · '+l.feel:''}<div>Calidad: ${l.quality}/10</div><div class="log-date">${l.date}</div><button class="log-delete" onclick="deleteLog('sleepLogs',${l.id},renderSleep3Logs)">✕</button></div>`).join(''):'<div class="empty-state"><span class="empty-icon">🌙</span>Sin registros aún</div>';
+}
+function renderComplianceBars(){
+  const loggedMeals=S.get('foodLogs').length;
+  if(fc) fc.innerHTML=`
+    <div style="font-size:12px;color:var(--text2);margin-bottom:6px">
+      Comidas registradas: <strong style="color:var(--text)">${loggedMeals}</strong>
+    </div>
+    <div style="font-size:12px;color:var(--text3);line-height:1.5">Este registro es para observar patrones de ansiedad y autocuidado, no para compararte con un cronograma de alimentación.</div>`;
+
+  const ssched=S.get('sleepSchedule')||{};
+  const plannedNights=Object.keys(ssched).filter(k=>k.startsWith('Dormir')&&ssched[k]).length;
+  const loggedNights=S.get('sleepLogs').length;
+  const sleepPct=plannedNights>0?Math.min(Math.round(loggedNights/plannedNights*100),100):0;
+  if(sc) sc.innerHTML=`
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:6px">
+      <span>Noches registradas: <strong style="color:var(--text)">${loggedNights}</strong></span>
+      <span>Planificadas: <strong style="color:var(--text)">${plannedNights}</strong></span>
+    </div>
+    <div class="prog-bar-wrap"><div class="prog-bar-fill" style="width:${sleepPct}%"></div></div>
+    <div style="font-size:12px;color:var(--text3);margin-top:6px">${sleepPct}% de cumplimiento del cronograma</div>
+    ${plannedNights===0?'<div style="font-size:11px;color:var(--text3);margin-top:6px">Crea tu cronograma en la Semana 2 para ver el porcentaje.</div>':''}`;
+}
+function deleteLog(key,id,renderFn){
+  S.set(key,S.get(key).filter(l=>l.id!==id));
+  if(renderFn) renderFn();
+  toast('Registro eliminado');
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// S4 – PENSAMIENTOS AUTOMÁTICOS
+// ══════════════════════════════════════════════════════════════════════════════
+const DISTORTIONS=['Catastrofización','Lectura mental','Todo o nada','Predicción','Filtro negativo','Personalización','Magnificación','Debo/tengo que'];
+const THOUGHT_EXAMPLES=[
+  {thought:'Voy a vomitar',emotion:'Miedo',situation:'Antes de comer afuera'},
+  {thought:'La gente me va a juzgar',emotion:'Vergüenza',situation:'Comiendo en restaurante'},
+  {thought:'No voy a soportarlo',emotion:'Angustia',situation:'Crisis de ansiedad'}
+];
+function renderW4(el){
+  el.innerHTML=`
+    <div class="card">
+      <div class="card-title"><div class="card-icon" style="background:var(--lavender-light)">💭</div>Registro de pensamientos automáticos</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.5">Los pensamientos automáticos aparecen rápido e involuntariamente. Identificarlos es el primer paso para cambiarlos.</div>
+      <div class="form-group"><label>Situación</label><input type="text" id="th-situation" placeholder="¿Qué estaba pasando?"></div>
+      <div class="form-group"><label>Pensamiento automático</label><textarea id="th-thought" placeholder="¿Qué pensaste exactamente?"></textarea></div>
+      <div class="form-group"><label>Emoción asociada</label><input type="text" id="th-emotion" placeholder="Ej: miedo, vergüenza, angustia..."></div>
+      <div class="form-group">
+        <label>Intensidad emocional (0-10)</label>
+        <div class="range-wrap"><input type="range" min="0" max="10" value="5" id="th-intensity" step="1" oninput="this.nextElementSibling.textContent=this.value"><div class="range-val">5</div></div>
+      </div>
+      <div class="form-group">
+        <label>Distorsión cognitiva</label>
+        <div style="margin-top:6px">${DISTORTIONS.map(d=>`<span class="distortion-chip" onclick="this.classList.toggle('sel')">${d}</span>`).join('')}</div>
+      </div>
+      <div class="form-group"><label>Evidencia a favor</label><textarea id="th-for" placeholder="¿Qué lo apoya?"></textarea></div>
+      <div class="form-group"><label>Evidencia en contra</label><textarea id="th-against" placeholder="¿Qué lo contradice?"></textarea></div>
+      <div class="form-group"><label>Pensamiento alternativo</label><textarea id="th-alt" placeholder="Un pensamiento más equilibrado sería..."></textarea></div>
+      <button class="btn btn-primary" onclick="saveThought()">Guardar registro</button>
+    </div>
+    <div class="card">
+      <div class="card-title">📌 Ejemplos frecuentes</div>
+      ${THOUGHT_EXAMPLES.map(e=>`<div style="background:var(--lavender-light);border-radius:10px;padding:12px;margin-bottom:8px;cursor:pointer;border:1px solid rgba(142,137,192,.2)" onclick="fillThought('${e.thought}','${e.emotion}','${e.situation}')"><div style="font-size:13px;font-weight:600;color:var(--lavender)">"${e.thought}"</div><div style="font-size:11px;color:var(--text2);margin-top:3px">Emoción: ${e.emotion} · ${e.situation}</div><div style="font-size:10px;color:var(--lavender);margin-top:4px">Toca para usar →</div></div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title">📋 Mis registros</div>
+      <div id="th-logs" class="log-list"></div>
+    </div>`;
+  renderThoughtLogs();
+}
+function fillThought(t,e,s){
+  const ft=document.getElementById('th-thought'),fe=document.getElementById('th-emotion'),fs=document.getElementById('th-situation');
+  if(ft)ft.value=t; if(fe)fe.value=e; if(fs)fs.value=s;
+  toast('Ejemplo cargado. Personalízalo.');
+}
+function saveThought(){
+  const thought=document.getElementById('th-thought')?.value.trim();
+  if(!thought){toast('Escribe el pensamiento');return;}
+  const dist=Array.from(document.querySelectorAll('.distortion-chip.sel')).map(c=>c.textContent).join(', ');
+  const log={id:Date.now(),situation:document.getElementById('th-situation')?.value,thought,emotion:document.getElementById('th-emotion')?.value,intensity:document.getElementById('th-intensity')?.value,dist,for:document.getElementById('th-for')?.value,against:document.getElementById('th-against')?.value,alt:document.getElementById('th-alt')?.value,date:new Date().toLocaleDateString('es-CO',{day:'numeric',month:'short'})};
+  const logs=S.get('thoughtLogs');logs.unshift(log);S.set('thoughtLogs',logs.slice(0,20));
+  ['th-thought','th-situation','th-emotion','th-for','th-against','th-alt'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  document.querySelectorAll('.distortion-chip.sel').forEach(c=>c.classList.remove('sel'));
+  toast('✓ Pensamiento registrado');
+  renderThoughtLogs();
+}
+function renderThoughtLogs(){
+  const el=document.getElementById('th-logs');
+  if(!el)return;
+  const logs=S.get('thoughtLogs').slice(0,5);
+  el.innerHTML=logs.length?logs.map(l=>`<div class="log-item"><strong>"${l.thought}"</strong>${l.alt?`<div style="font-size:11px;color:var(--sage);margin-top:4px">→ "${l.alt}"</div>`:''}<div>Intensidad: ${l.intensity}/10${l.dist?' · '+l.dist:''}</div><div class="log-date">${l.date}</div><button class="log-delete" onclick="deleteLog('thoughtLogs',${l.id},renderThoughtLogs)">✕</button></div>`).join(''):'<div class="empty-state"><span class="empty-icon">💭</span>Sin registros aún</div>';
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// S5 – CICLO DE ANSIEDAD
+// ══════════════════════════════════════════════════════════════════════════════
+function renderW5(el){
+  el.innerHTML=`
+    <div class="card">
+      <div class="card-title"><div class="card-icon" style="background:var(--warm-light)">🔄</div>Mi ciclo de ansiedad personal</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.5">Registra un episodio completo para identificar tu patrón.</div>
+      <div class="form-group"><label>🎯 Situación</label><textarea id="cy-sit" placeholder="¿Qué pasó?"></textarea></div>
+      <div class="form-group"><label>💭 Pensamiento automático</label><input type="text" id="cy-th" placeholder="¿Qué pensaste?"></div>
+      <div class="form-group"><label>💛 Emoción</label><input type="text" id="cy-em" placeholder="Ej: miedo, vergüenza..."></div>
+      <div class="form-group"><label>🫀 Sensaciones físicas</label><input type="text" id="cy-ph" placeholder="Ej: náuseas, taquicardia..."></div>
+      <div class="form-group"><label>🚪 Conducta / Evitación</label><input type="text" id="cy-beh" placeholder="¿Qué hiciste o evitaste?"></div>
+      <div class="form-group"><label>✅ Respuesta alternativa</label><textarea id="cy-alt" placeholder="¿Qué podrías hacer diferente?"></textarea></div>
+      <button class="btn btn-primary" onclick="saveCycle()">Guardar ciclo</button>
+    </div>
+    <div id="cy-logs"></div>`;
+  renderCycleLogs();
+}
+function saveCycle(){
+  const sit=document.getElementById('cy-sit')?.value.trim();
+  if(!sit){toast('Describe la situación');return;}
+  const log={id:Date.now(),sit,th:document.getElementById('cy-th')?.value,em:document.getElementById('cy-em')?.value,ph:document.getElementById('cy-ph')?.value,beh:document.getElementById('cy-beh')?.value,alt:document.getElementById('cy-alt')?.value,date:new Date().toLocaleDateString('es-CO',{day:'numeric',month:'short'})};
+  const logs=S.get('cycleRegisters');logs.unshift(log);S.set('cycleRegisters',logs.slice(0,20));
+  ['cy-sit','cy-th','cy-em','cy-ph','cy-beh','cy-alt'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  toast('✓ Ciclo registrado');
+  renderCycleLogs();
+}
+function renderCycleLogs(){
+  const el=document.getElementById('cy-logs');
+  if(!el)return;
+  const logs=S.get('cycleRegisters').slice(0,3);
+  el.innerHTML=logs.length?logs.map(l=>`<div class="card" style="margin-bottom:10px"><div style="font-size:12px;color:var(--text3);margin-bottom:8px">${l.date}</div><div style="display:flex;flex-direction:column;gap:6px">${l.sit?`<div style="font-size:12px"><span style="font-weight:600;color:var(--warm)">Situación: </span>${l.sit}</div>`:''}${l.th?`<div style="font-size:12px"><span style="font-weight:600;color:var(--lavender)">Pensamiento: </span>${l.th}</div>`:''}${l.em?`<div style="font-size:12px"><span style="font-weight:600;color:var(--rose)">Emoción: </span>${l.em}</div>`:''}${l.ph?`<div style="font-size:12px"><span style="font-weight:600;color:var(--sky)">Físico: </span>${l.ph}</div>`:''}${l.beh?`<div style="font-size:12px"><span style="font-weight:600;color:var(--gold)">Conducta: </span>${l.beh}</div>`:''}${l.alt?`<div style="font-size:12px;padding-top:4px;border-top:1px solid var(--border)"><span style="font-weight:600;color:var(--sage)">Alternativa: </span>${l.alt}</div>`:''}</div></div>`).join(''):'<div class="empty-state"><span class="empty-icon">🔄</span>Sin ciclos registrados aún</div>';
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// S6 – REGULACIÓN FISIOLÓGICA (respiración ARREGLADA + sonido)
+// ══════════════════════════════════════════════════════════════════════════════
+function renderW6(el){
+  el.innerHTML=`
+    <div class="highlight-box" style="margin-bottom:16px">
+      La regulación fisiológica activa el sistema nervioso parasimpático. Practica estas herramientas a diario, no solo en crisis.
+    </div>
+    <div class="card text-center">
+      <div class="card-title" style="justify-content:center"><div class="card-icon" style="background:var(--sky-light)">💨</div>Respiración 4-4-6</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:16px;line-height:1.5">Inhala 4 seg → Sostén 4 seg → Exhala 6 seg</div>
+      <div class="breath-phase" id="bp-w6">Toca el círculo para comenzar</div>
+      <div class="breath-circle" id="bc-w6" onclick="startBreathing('w6')">
+        <span id="bi-w6" style="font-size:28px">🌬️</span>
+        <small id="bl-w6">Iniciar</small>
+      </div>
+      <div class="breath-timer-text" id="bt-w6">–</div>
+      <button class="breath-stop-btn" id="bs-w6" onclick="stopBreathing('w6')">Detener</button>
+      <div style="margin-top:12px;font-size:12px;color:var(--text3)">Ciclos: <strong id="bcount-w6">0</strong></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><div class="card-icon" style="background:var(--warm-light)">🌍</div>5-4-3-2-1 Grounding</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:16px;line-height:1.5">Vuelve al presente nombrando lo que percibes con cada sentido.</div>
+      <div id="grounding-w6"></div>
+      <button class="btn btn-primary mt-12" onclick="initGrounding('grounding-w6')">Reiniciar</button>
+    </div>
+    <div class="card">
+      <div class="card-title"><div class="card-icon" style="background:var(--lavender-light)">💬</div>Frases de afrontamiento</div>
+      <div class="affirmation-card mt-8">
+        <div class="affirmation-text" id="aff-w6">${AFFIRMATIONS[0]}</div>
+        <button class="btn-next-affirmation" onclick="nextAffirmation('aff-w6')">Siguiente →</button>
+      </div>
+    </div>`;
+  initGrounding('grounding-w6');
+  const bc=S.get('breathCounts')||{};
+  const el6=document.getElementById('bcount-w6');
+  if(el6) el6.textContent=bc['w6']||0;
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// S7 – EXPOSICIÓN SOCIAL
+// ══════════════════════════════════════════════════════════════════════════════
+const SOCIAL_CHALLENGES=['Comer acompañada','Permanecer en un restaurante','Comer sin revisar síntomas','No buscar el baño de inmediato','Comer algo nuevo fuera de casa','Pedir comida en lugar nuevo'];
+function renderW7(el){
+  el.innerHTML=`
+    <div class="card">
+      <div class="card-title"><div class="card-icon" style="background:var(--gold-light)">👥</div>Reto de exposición social</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.5">La evitación social mantiene el miedo. Cada exposición entrena a tu cerebro a sentirse seguro.</div>
+      <div class="form-group">
+        <label>Selecciona un reto</label>
+        <div class="chips">${SOCIAL_CHALLENGES.map(c=>`<div class="chip" onclick="toggleChip(this,'soc-ch','${c}')">${c}</div>`).join('')}</div>
+      </div>
+      <div class="form-group"><label>O escribe tu propio reto</label><input type="text" id="soc-custom" placeholder="Describe el reto..."></div>
+      <div class="form-group">
+        <label>Ansiedad antes (0-10)</label>
+        <div class="range-wrap"><input type="range" min="0" max="10" value="5" id="soc-bef" step="1" oninput="this.nextElementSibling.textContent=this.value"><div class="range-val">5</div></div>
+      </div>
+      <div class="form-group">
+        <label>Ansiedad después (0-10)</label>
+        <div class="range-wrap"><input type="range" min="0" max="10" value="3" id="soc-aft" step="1" oninput="this.nextElementSibling.textContent=this.value"><div class="range-val">3</div></div>
+      </div>
+      <div class="form-group"><label>Reflexión final</label><textarea id="soc-ref" placeholder="¿Qué aprendiste?"></textarea></div>
+      <button class="btn btn-primary" onclick="saveSocialChallenge()">Registrar reto</button>
+    </div>
+    <div class="card">
+      <div class="card-title">🏅 Mis logros sociales</div>
+      <div id="soc-logs" class="log-list"></div>
+      <div class="milestone-list mt-12" id="soc-milestones"></div>
+    </div>`;
+  renderSocialLogs();
+}
+function saveSocialChallenge(){
+  const ch=getChip('soc-ch')||document.getElementById('soc-custom')?.value.trim();
+  if(!ch){toast('Selecciona o escribe un reto');return;}
+  const log={id:Date.now(),ch,bef:document.getElementById('soc-bef')?.value,aft:document.getElementById('soc-aft')?.value,ref:document.getElementById('soc-ref')?.value,date:new Date().toLocaleDateString('es-CO',{day:'numeric',month:'short'})};
+  const logs=S.get('socialChallenges');logs.unshift(log);S.set('socialChallenges',logs.slice(0,30));
+  document.getElementById('soc-custom').value='';
+  document.getElementById('soc-ref').value='';
+  toast('🎉 ¡Reto completado! Muy valiente.');
+  renderSocialLogs();
+}
+function renderSocialLogs(){
+  const el=document.getElementById('soc-logs');
+  if(!el)return;
+  const logs=S.get('socialChallenges').slice(0,5);
+  el.innerHTML=logs.length?logs.map(l=>`<div class="log-item" style="border-left-color:var(--gold)"><strong>✓ ${l.ch}</strong><div>Ansiedad: ${l.bef}→${l.aft}/10</div>${l.ref?`<div style="font-size:11px;color:var(--text2);margin-top:3px;font-style:italic">"${l.ref}"</div>`:''}<div class="log-date">${l.date}</div></div>`).join(''):'<div class="empty-state"><span class="empty-icon">👥</span>Aquí aparecerán tus retos sociales</div>';
+  const m=document.getElementById('soc-milestones');
+  if(!m)return;
+  const total=S.get('socialChallenges').length;
+  m.innerHTML=[{n:1,icon:'🌟',label:'Primer reto'},{n:3,icon:'🔥',label:'3 retos'},{n:5,icon:'💪',label:'5 retos'},{n:10,icon:'🏆',label:'10 retos'}].map(ms=>`<div class="milestone ${total>=ms.n?'earned':''}"><div class="milestone-icon">${ms.icon}</div><div class="milestone-label">${ms.label}</div></div>`).join('');
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// S8 – AUTOESTIMA
+// ══════════════════════════════════════════════════════════════════════════════
+const PROMPTS=['¿Qué lograste hoy a pesar del miedo?','¿Qué momento fue mejor de lo esperado?','Escribe algo que hiciste bien hoy','¿Qué fortaleza demostraste hoy?','¿Qué parte de ti misma puedes reconocer?'];
+function renderW8(el){
+  el.innerHTML=`
+    <div class="card">
+      <div class="card-title"><div class="card-icon" style="background:var(--lavender-light)">✨</div>Diario de autoestima</div>
+      <div class="form-group">
+        <label>Prompts de reflexión</label>
+        <div class="chips">${PROMPTS.map(p=>`<div class="chip" onclick="loadPrompt8('${p.replace(/'/g,"\\'")}')"> ${p.substring(0,26)}…</div>`).join('')}</div>
+      </div>
+      <div class="form-group mt-12"><label>Mi reflexión de hoy</label><textarea id="ach-text" placeholder="Cuéntate algo bueno sobre ti..." style="min-height:100px"></textarea></div>
+      <div class="form-group"><label>Actividad realizada pese a la ansiedad</label><input type="text" id="ach-act" placeholder="Ej: Comí en restaurante aunque sentía miedo"></div>
+      <div class="form-group">
+        <label>¿Cómo me siento conmigo misma hoy? (0-10)</label>
+        <div class="range-wrap"><input type="range" min="0" max="10" value="5" id="ach-se" step="1" oninput="this.nextElementSibling.textContent=this.value"><div class="range-val">5</div></div>
+      </div>
+      <button class="btn btn-primary" onclick="saveAchievement()">Guardar entrada</button>
+    </div>
+    <div class="card">
+      <div class="card-title"><div class="card-icon" style="background:var(--sage-light)">🖨️</div>Resumen del proceso</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:12px">Imprime o guarda en PDF tus respuestas y registros de las 8 semanas para repasarlos cuando lo necesites.</div>
+      <button class="btn btn-primary" onclick="printAllResponses()">Imprimir todas mis respuestas</button>
+    </div>
+    <div class="card">
+      <div style="background:var(--sage-light);border-radius:12px;padding:16px;text-align:center;margin-bottom:12px">
+        <div style="font-size:24px;margin-bottom:6px">🌱</div>
+        <div style="font-family:'DM Serif Display',serif;font-size:15px;color:var(--sage);line-height:1.5">"Eres más valiente de lo que crees,<br>más fuerte de lo que sientes."</div>
+      </div>
+      <div id="ach-logs" class="log-list"></div>
+    </div>`;
+  renderAchievementLogs();
+}
+function loadPrompt8(text){ const ta=document.getElementById('ach-text'); if(ta){ta.value=text+'\n\n';ta.focus();} }
+function saveAchievement(){
+  const text=document.getElementById('ach-text')?.value.trim();
+  if(!text){toast('Escribe tu reflexión');return;}
+  const log={id:Date.now(),text,act:document.getElementById('ach-act')?.value,se:document.getElementById('ach-se')?.value,date:new Date().toLocaleDateString('es-CO',{day:'numeric',month:'short'})};
+  const logs=S.get('achievementLogs');logs.unshift(log);S.set('achievementLogs',logs.slice(0,30));
+  document.getElementById('ach-text').value='';
+  document.getElementById('ach-act').value='';
+  toast('✨ Entrada guardada');
+  renderAchievementLogs();
+}
+function renderAchievementLogs(){
+  const el=document.getElementById('ach-logs');
+  if(!el)return;
+  const logs=S.get('achievementLogs').slice(0,5);
+  el.innerHTML=logs.length?logs.map(l=>`<div class="log-item" style="border-left-color:var(--lavender)"><strong>${l.date}</strong> · Autoestima: ${l.se}/10${l.act?`<div style="font-size:12px;color:var(--sage);margin-top:3px">✓ ${l.act}</div>`:''}<div style="font-size:12px;color:var(--text2);margin-top:4px;font-style:italic">"${l.text.substring(0,80)}${l.text.length>80?'...':''}"</div></div>`).join(''):'<div class="empty-state"><span class="empty-icon">✨</span>Sin reflexiones aún</div>';
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// BREATHING ENGINE — COMPLETAMENTE REESCRITO
+// ══════════════════════════════════════════════════════════════════════════════
+const BPHASES=[
+  {name:'Inhala',dur:4,cls:'expanding',icon:'🫁'},
+  {name:'Sostén',dur:4,cls:'holding',icon:'⏸️'},
+  {name:'Exhala',dur:6,cls:'exhaling',icon:'💨'}
+];
+const breathState={};
+
+// Web Speech API para voz
+function speak(text){
+  try{
+    if(!window.speechSynthesis)return;
+    window.speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='es-ES'; u.rate=0.85; u.pitch=1.1; u.volume=1;
+    // Prefer female voice
+    const voices=window.speechSynthesis.getVoices();
+    const female=voices.find(v=>v.lang.startsWith('es')&&(v.name.toLowerCase().includes('fem')||v.name.toLowerCase().includes('mónica')||v.name.toLowerCase().includes('mónica')||v.name.toLowerCase().includes('maria')||v.name.toLowerCase().includes('paulina')||v.name.toLowerCase().includes('sabina')));
+    if(female) u.voice=female;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+// Fallback: tono con Web Audio API si no hay voz
+function playTone(freq,dur,type){
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    const osc=ctx.createOscillator();
+    const gain=ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type=type||'sine'; osc.frequency.value=freq;
+    gain.gain.setValueAtTime(0,ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(.25,ctx.currentTime+.1);
+    gain.gain.linearRampToValueAtTime(0,ctx.currentTime+dur-.1);
+    osc.start(ctx.currentTime); osc.stop(ctx.currentTime+dur);
+  }catch(e){}
+}
+
+function announcePhase(phaseName){
+  const msg=phaseName==='Inhala'?'Inhala':phaseName==='Sostén'?'Sostén':phaseName==='Exhala'?'Exhala':'';
+  if(window.speechSynthesis && window.speechSynthesis.getVoices().length>0){
+    speak(msg);
+  } else {
+    // tone fallback: inhala=440, sostén=330, exhala=220
+    const freq=phaseName==='Inhala'?440:phaseName==='Sostén'?330:220;
+    playTone(freq,.6);
+  }
+}
+
+function startBreathing(id){
+  if(breathState[id]&&breathState[id].running) return;
+  // Init speech voices (trigger load)
+  if(window.speechSynthesis) window.speechSynthesis.getVoices();
+
+  const state={running:true,phaseIdx:0,secondInPhase:0,cycles:0};
+  breathState[id]=state;
+
+  const stopBtn=document.getElementById('bs-'+id);
+  if(stopBtn) stopBtn.classList.add('visible');
+
+  function tick(){
+    if(!breathState[id]||!breathState[id].running) return;
+    const ph=BPHASES[state.phaseIdx];
+    const remaining=ph.dur-state.secondInPhase;
+
+    // Update UI
+    const circle=document.getElementById('bc-'+id);
+    const phaseEl=document.getElementById('bp-'+id);
+    const timerEl=document.getElementById('bt-'+id);
+    const iconEl=document.getElementById('bi-'+id);
+    const labelEl=document.getElementById('bl-'+id);
+
+    if(circle){ circle.className='breath-circle '+ph.cls; }
+    if(phaseEl) phaseEl.textContent=ph.name+' · '+ph.dur+' segundos';
+    if(timerEl) timerEl.textContent=remaining;
+    if(iconEl) iconEl.textContent=ph.icon;
+    if(labelEl) labelEl.textContent=ph.name;
+
+    state.secondInPhase++;
+
+    if(state.secondInPhase>ph.dur){
+      state.phaseIdx=(state.phaseIdx+1)%3;
+      state.secondInPhase=0;
+      if(state.phaseIdx===0) {
+        state.cycles++;
+        const counts=S.get('breathCounts')||{};
+        counts[id]=(counts[id]||0)+1;
+        S.set('breathCounts',counts);
+        const countEl=document.getElementById('bcount-'+id);
+        if(countEl) countEl.textContent=counts[id];
+      }
+      // Announce next phase
+      announcePhase(BPHASES[state.phaseIdx].name);
+    }
+
+    state.timer=setTimeout(tick,1000);
+  }
+
+  // Announce first phase immediately
+  announcePhase(BPHASES[0].name);
+  tick();
+}
+
+function stopBreathing(id){
+  if(breathState[id]){
+    breathState[id].running=false;
+    clearTimeout(breathState[id].timer);
+    delete breathState[id];
+  }
+  if(window.speechSynthesis) window.speechSynthesis.cancel();
+  const circle=document.getElementById('bc-'+id);
+  if(circle) circle.className='breath-circle';
+  const phaseEl=document.getElementById('bp-'+id);
+  if(phaseEl) phaseEl.textContent='Toca el círculo para comenzar';
+  const timerEl=document.getElementById('bt-'+id);
+  if(timerEl) timerEl.textContent='–';
+  const iconEl=document.getElementById('bi-'+id);
+  if(iconEl) iconEl.textContent='🌬️';
+  const labelEl=document.getElementById('bl-'+id);
+  if(labelEl) labelEl.textContent='Iniciar';
+  const stopBtn=document.getElementById('bs-'+id);
+  if(stopBtn) stopBtn.classList.remove('visible');
+}
+
+// Load voices on iOS/Safari (requires user gesture)
+document.addEventListener('click',()=>{
+  if(window.speechSynthesis) window.speechSynthesis.getVoices();
+},{once:true});
+
+// ══════════════════════════════════════════════════════════════════════════════
+// GROUNDING
+// ══════════════════════════════════════════════════════════════════════════════
+const GDATA=[
+  {n:5,prompt:'5 cosas que puedes <strong>VER</strong> ahora',icon:'👁️'},
+  {n:4,prompt:'4 cosas que puedes <strong>TOCAR</strong>',icon:'🤚'},
+  {n:3,prompt:'3 cosas que puedes <strong>OÍR</strong>',icon:'👂'},
+  {n:2,prompt:'2 cosas que puedes <strong>OLER</strong>',icon:'👃'},
+  {n:1,prompt:'1 cosa que puedes <strong>SABOREAR</strong>',icon:'👅'}
+];
+function initGrounding(cid){
+  const el=document.getElementById(cid);
+  if(!el)return;
+  el.innerHTML=GDATA.map((g,i)=>`
+    <div class="grounding-step ${i===0?'active':''}" id="gs-${cid}-${i}">
+      <div class="gs-num">${g.n}</div>
+      <div style="flex:1">
+        <div class="gs-text">${g.icon} ${g.prompt}</div>
+        <input class="gs-input" type="text" placeholder="Escribe aquí..." id="gsi-${cid}-${i}" oninput="checkGS('${cid}',${i})">
+      </div>
+    </div>`).join('');
+}
+function checkGS(cid,idx){
+  const inp=document.getElementById(`gsi-${cid}-${idx}`);
+  if(inp&&inp.value.trim().length>1){
+    const step=document.getElementById(`gs-${cid}-${idx}`);
+    if(step){step.classList.remove('active');step.classList.add('done');}
+    const next=document.getElementById(`gs-${cid}-${idx+1}`);
+    if(next) next.classList.add('active');
+    else toast('🌟 ¡Grounding completado! Respira hondo.');
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// AFFIRMATIONS
+// ══════════════════════════════════════════════════════════════════════════════
+const AFFIRMATIONS=[
+  'La ansiedad no es peligrosa.','Puedo tolerar esta sensación.','Un pensamiento no es una realidad.',
+  'La ansiedad sube y luego baja sola.','Soy más fuerte que este momento.',
+  'Esta sensación es temporal.','Puedo estar incómoda sin estar en peligro.',
+  'He superado episodios difíciles antes.','El miedo no decide por mí.',
+  'Merezco comer y disfrutar la comida.','Las opiniones de otros no definen mi valor.',
+  'Puedo comer con otros y estar bien.','Cada exposición me hace más libre.',
+  'Mi cuerpo sabe cómo cuidarse.','Estoy aprendiendo y creciendo cada día.'
+];
+const affIdx={};
+function nextAffirmation(elemId){
+  if(!affIdx[elemId]) affIdx[elemId]=0;
+  affIdx[elemId]=(affIdx[elemId]+1)%AFFIRMATIONS.length;
+  const el=document.getElementById(elemId);
+  if(el){el.style.opacity='0';setTimeout(()=>{el.textContent=AFFIRMATIONS[affIdx[elemId]];el.style.opacity='1';},200);}
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// THERAPY CARDS
+// ══════════════════════════════════════════════════════════════════════════════
+const TCARDS=[
+  {title:'¿Qué hace la ansiedad?',body:'La ansiedad activa el sistema de alarma. Las sensaciones físicas (náuseas, mareos) son incómodas, no dañinas.'},
+  {title:'La curva de la ansiedad',body:'La ansiedad siempre sube, llega a un pico, y baja sola. Si no escapas, tu cerebro aprende que puede tolerarla.'},
+  {title:'Emetofobia y comida',body:'El miedo a vomitar genera evitación. La evitación mantiene el miedo. La exposición gradual rompe ese ciclo.'},
+  {title:'Pensamientos vs. realidad',body:'Pensar "voy a vomitar" no significa que vayas a vomitar. Los pensamientos son eventos mentales, no predicciones.'}
+];
+function renderToolsAffirmations(){
+  const el=document.getElementById('therapy-cards-list');
+  if(!el)return;
+  el.innerHTML=TCARDS.map((c,i)=>`
+    <div style="border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:8px">
+      <div style="padding:12px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600" onclick="toggleCard(${i})">${c.title}<span id="tca-${i}">▸</span></div>
+      <div id="tcb-${i}" style="display:none;padding:0 12px 12px;font-size:12px;color:var(--text2);line-height:1.6">${c.body}</div>
+    </div>`).join('');
+}
+function toggleCard(i){
+  const b=document.getElementById('tcb-'+i),a=document.getElementById('tca-'+i);
+  if(b){const open=b.style.display==='block';b.style.display=open?'none':'block';if(a)a.textContent=open?'▸':'▾';}
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════════════════════════════════════════
+function switchToolTab(tab,el){
+  document.querySelectorAll('#tools-tabs .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  ['breathing','grounding','affirmations'].forEach(t=>document.getElementById('tool-'+t).style.display='none');
+  document.getElementById('tool-'+tab).style.display='block';
+  if(tab==='grounding') initGrounding('grounding-steps-main');
+  if(tab==='affirmations') renderToolsAffirmations();
+}
+
+
+
+// ── AUDIO AMBIENTAL ─────────────────────────────────────────────────
+let ambientAudioPlaying = false;
+let ambientAudioCtx = null;
+let ambientAudioNodes = null;
+
+function createAmbientWhiteNoise(){
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if(!AudioCtx) return null;
+  ambientAudioCtx = ambientAudioCtx || new AudioCtx();
+  const ctx = ambientAudioCtx;
+  if(ctx.state === 'suspended') ctx.resume();
+
+  const bufferSize = ctx.sampleRate * 2;
+  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+  for(let i=0;i<bufferSize;i++){
+    const white = Math.random()*2-1;
+    b0 = 0.99886*b0 + white*0.0555179;
+    b1 = 0.99332*b1 + white*0.0750759;
+    b2 = 0.96900*b2 + white*0.1538520;
+    b3 = 0.86650*b3 + white*0.3104856;
+    b4 = 0.55000*b4 + white*0.5329522;
+    b5 = -0.7616*b5 - white*0.0168980;
+    data[i] = (b0+b1+b2+b3+b4+b5+b6+white*0.5362)*0.05;
+    b6 = white*0.115926;
+  }
+
+  const noise = ctx.createBufferSource();
+  noise.buffer = buffer;
+  noise.loop = true;
+
+  const lowpass = ctx.createBiquadFilter();
+  lowpass.type = 'lowpass';
+  lowpass.frequency.value = 900;
+  lowpass.Q.value = 0.45;
+
+  const highpass = ctx.createBiquadFilter();
+  highpass.type = 'highpass';
+  highpass.frequency.value = 80;
+
+  const humA = ctx.createOscillator();
+  humA.type = 'sine';
+  humA.frequency.value = 174;
+  const humB = ctx.createOscillator();
+  humB.type = 'sine';
+  humB.frequency.value = 220;
+
+  const humGain = ctx.createGain();
+  humGain.gain.value = 0.01;
+  const master = ctx.createGain();
+  master.gain.setValueAtTime(0.0001, ctx.currentTime);
+  master.gain.exponentialRampToValueAtTime(0.15, ctx.currentTime + 1.2);
+
+  noise.connect(highpass).connect(lowpass).connect(master);
+  humA.connect(humGain).connect(master);
+  humB.connect(humGain);
+  master.connect(ctx.destination);
+
+  noise.start();
+  humA.start();
+  humB.start();
+  return { noise, humA, humB, master };
+}
+
+function stopAmbientWhiteNoise(){
+  if(!ambientAudioNodes) return;
+  const ctx = ambientAudioCtx;
+  try{
+    ambientAudioNodes.master.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.7);
+    setTimeout(()=>{
+      try{ambientAudioNodes.noise.stop();}catch(e){}
+      try{ambientAudioNodes.humA.stop();}catch(e){}
+      try{ambientAudioNodes.humB.stop();}catch(e){}
+      ambientAudioNodes = null;
+    },760);
+  }catch(e){ ambientAudioNodes = null; }
+}
+
+function updateAmbientButtons(){
+  const top = document.getElementById('ambient-audio-toggle');
+  const home = document.getElementById('ambient-audio-home');
+  if(top) top.classList.toggle('active', ambientAudioPlaying);
+  if(home){
+    home.classList.toggle('active', ambientAudioPlaying);
+    home.textContent = ambientAudioPlaying ? 'Pausar' : 'Activar';
+  }
+}
+
+function toggleAmbientAudio(){
+  if(ambientAudioPlaying){
+    stopAmbientWhiteNoise();
+    ambientAudioPlaying = false;
+    updateAmbientButtons();
+    toast('🔇 Sonido relajante pausado');
+  }else{
+    ambientAudioNodes = createAmbientWhiteNoise();
+    if(ambientAudioNodes){
+      ambientAudioPlaying = true;
+      updateAmbientButtons();
+      toast('🎵 Ruido blanco relajante activado');
+    }else{
+      toast('Tu navegador no permite crear audio ambiental');
+    }
+  }
+}
+
+// ── IMPRESIÓN DE RESPUESTAS ─────────────────────────────────────────
+function pEsc(v){
+  return String(v ?? '')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#039;').replace(/\n/g,'<br>');
+}
+function pVal(v){
+  if(v === undefined || v === null || v === '') return '<span class="muted">Sin respuesta</span>';
+  if(Array.isArray(v)) return v.length ? `<ul>${v.map(pItem).join('')}</ul>` : '<span class="muted">Sin registros</span>';
+  if(typeof v === 'object') return Object.keys(v).length ? `<ul>${Object.entries(v).map(([k,val])=>`<li><strong>${pEsc(k)}:</strong> ${pVal(val)}</li>`).join('')}</ul>` : '<span class="muted">Sin registros</span>';
+  return pEsc(v);
+}
+function pItem(item){
+  if(item && typeof item === 'object'){
+    return `<li>${Object.entries(item).filter(([k])=>k!=='id').map(([k,v])=>`<strong>${pEsc(k)}:</strong> ${pVal(v)}`).join('<br>')}</li>`;
+  }
+  return `<li>${pEsc(item)}</li>`;
+}
+function printSection(title, subtitle, html){
+  return `<section class="week-print"><h2>${pEsc(title)}</h2>${subtitle?`<p class="objective">${pEsc(subtitle)}</p>`:''}<div class="activity-print">${html}</div></section>`;
+}
+function buildPrintableResponses(){
+  const today = new Date().toLocaleDateString('es-CO',{year:'numeric',month:'long',day:'numeric'});
+  const hierarchy = S.get('foodHierarchy') || {safe:[],mid:[],high:[]};
+  const weeks = [
+    printSection('Semana 1: Pensamientos automáticos','Identificación cognitiva',pVal(S.get('thoughtLogs'))),
+    printSection('Semana 2: Ciclo de ansiedad','Reconocer patrones',pVal(S.get('cycleRegisters'))),
+    printSection('Semana 3: Regulación fisiológica','Herramientas para crisis',`
+      <h3>Respiraciones completadas</h3>${pVal(S.get('breathCounts'))}
+      <h3>Plan de afrontamiento</h3>${pVal(S.get('copingPlan'))}`),
+    printSection('Semana 4: Activación social','Planes, conexión e insight',pVal(S.get('socialInsightLogs'))),
+    printSection('Semana 5: Exposición social','Retos sociales',pVal(S.get('socialChallenges'))),
+    printSection('Semana 6: Cronograma de sueño','Rutina nocturna y recordatorios',pVal(S.get('sleepSchedule'))),
+    printSection('Semana 7: Regulación básica','Registros de comida y sueño',`
+      <h3>Registros de comida</h3>${pVal(S.get('foodLogs'))}
+      <h3>Registros de sueño</h3>${pVal(S.get('sleepLogs'))}`),
+    printSection('Semana 8: Autoestima','Diario de logros',pVal(S.get('achievementLogs')))
+  ].join('');
+
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Mis respuestas - Vivir Sin Evitar</title>
+  <style>
+    body{font-family:Georgia,'Times New Roman',serif;color:#2D2520;background:white;line-height:1.55;margin:32px;}
+    .cover{border-bottom:2px solid #8FAF9B;margin-bottom:28px;padding-bottom:18px;}
+    h1{font-size:32px;font-weight:400;margin:0 0 6px;} h2{font-size:22px;margin:28px 0 8px;color:#5F7F68;} h3{font-size:16px;margin:16px 0 6px;}
+    p{margin:4px 0 10px}.muted,.objective,.date{color:#7A6A60}.activity-print{border:1px solid #E5DDD4;border-radius:10px;padding:14px 16px;margin:12px 0;}
+    li{margin-bottom:8px}.week-print{break-inside:avoid;page-break-inside:avoid;margin-bottom:24px;}
+    @media print{body{margin:18mm}.week-print{page-break-inside:avoid;}}
+  </style></head><body>
+    <section class="cover"><h1>Vivir Sin Evitar</h1><p>Mis respuestas del programa terapéutico</p><p class="date">Generado el ${pEsc(today)}</p></section>
+    ${weeks}
+  </body></html>`;
+}
+function printAllResponses(){
+  const win = window.open('', '_blank');
+  if(!win){ toast('Permite ventanas emergentes para imprimir'); return; }
+  win.document.open();
+  win.document.write(buildPrintableResponses());
+  win.document.close();
+  win.focus();
+  setTimeout(()=>win.print(),350);
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// CHIPS
+// ══════════════════════════════════════════════════════════════════════════════
+const _chips={};
+function toggleChip(el,group,val){
+  _chips[group]=_chips[group]||[];
+  el.classList.toggle('selected');
+  _chips[group]=el.classList.contains('selected')?[val]:[];
+}
+function getChip(group){ return (_chips[group]||[])[0]||''; }
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+renderHome();
+initGrounding('grounding-steps-main');
+if(S.get('sleepReminderEnabled')) scheduleSleepReminder();
+</script>
+</body>
+</html>
